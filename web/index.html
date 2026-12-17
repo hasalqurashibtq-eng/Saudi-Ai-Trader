@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المتداول V4">
+<title>Saudi AI Trader V4</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">ص</div>
+    <div>
+      <div class="title">Saudi AI Trader <span class="ver">V4</span></div>
+      <div class="sub" id="market">—</div>
+    </div>
+  </div>
+  <div class="badge" id="srcBadge">—</div>
+</header>
+
+<div class="paper-banner">تداول ورقي فقط • لا تُرسل أي أوامر حقيقية • ليست توصية استثمارية</div>
+
+<main>
+  <!-- الرئيسية -->
+  <section class="tab active" id="tab-home">
+    <div class="card hero">
+      <div class="muted">قيمة المحفظة الورقية</div>
+      <div class="big" id="equity">—</div>
+      <div class="row3">
+        <div><span class="muted">الربح/الخسارة</span><b id="pnl">—</b></div>
+        <div><span class="muted">النقد</span><b id="cash">—</b></div>
+        <div><span class="muted">الصفقات</span><b id="ntrades">—</b></div>
+      </div>
+      <canvas id="eqMini" class="mini"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>التشغيل</h2><span class="pill" id="runPill">متوقف</span></div>
+      <p class="muted small" id="runNote">—</p>
+      <div class="btns">
+        <button class="primary" id="btnStart">تشغيل</button>
+        <button id="btnStop">إيقاف</button>
+        <button class="ghost" id="btnReset">تصفير المحفظة</button>
+      </div>
+      <p class="err small" id="runErr"></p>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>الأسهم</h2><button class="link" data-go="settings">تعديل</button></div>
+      <div id="quotes" class="quotes"></div>
+      <p class="muted small">الشراء والبيع هنا ورقي (وهمي) بسعر إغلاق آخر شمعة مغلقة، مع نفس وقف الخسارة وحد المخاطرة.</p>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>المراكز المفتوحة</h2></div>
+      <div id="positions" class="list"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>آخر الإشارات</h2><button class="link" data-go="alerts">الكل</button></div>
+      <div id="latest" class="list"></div>
+    </div>
+    <div class="card rules">
+      <h2>قواعد المخاطرة</h2>
+      <ul id="rulesList"></ul>
+    </div>
+  </section>
+
+  <!-- الشارت -->
+  <section class="tab" id="tab-chart">
+    <div class="chips" id="symChips"></div>
+    <div class="card chart-card">
+      <div class="card-h"><h2 id="chartTitle">—</h2><span class="muted small" id="chartInfo"></span></div>
+      <canvas id="chart"></canvas>
+      <input type="range" id="chartPan" min="0" max="0" value="0" aria-label="تحريك الشارت">
+      <div class="legend"><span class="l-ema1">EMA 20</span><span class="l-ema2">EMA 50</span><span class="l-vwap">VWAP</span><span>▲ دخول</span><span>▼ خروج</span></div>
+      <div id="ohlc" class="ohlc muted small">المس الشارت لعرض تفاصيل الشمعة</div>
+    </div>
+    <div class="card">
+      <h2>أنماط الشموع في آخر الشموع</h2>
+      <div id="patterns" class="list"></div>
+    </div>
+  </section>
+
+  <!-- الاختبار التاريخي -->
+  <section class="tab" id="tab-bt">
+    <div class="card">
+      <h2>اختبار الاستراتيجية تاريخيًا</h2>
+      <div class="form">
+        <label>الإطار الزمني
+          <select id="btTf"><option value="5">5 دقائق</option><option value="15">15 دقيقة</option><option value="30">30 دقيقة</option></select>
+        </label>
+        <label>الأيام <input id="btDays" type="number" min="5" max="59" value="59" inputmode="numeric"></label>
+        <label class="wide">الأسهم <input id="btSyms" placeholder="2222,1120,2010" inputmode="numeric"></label>
+      </div>
+      <p class="muted small" id="btSrcNote"></p>
+      <button class="primary full" id="btnBt">تشغيل الاختبار</button>
+      <p class="err small" id="btErr"></p>
+    </div>
+    <div id="btOut" hidden>
+      <div class="card warn" id="btWarn" hidden></div>
+      <div class="card">
+        <div class="card-h"><h2>النتائج</h2><span class="muted small" id="btPeriod"></span></div>
+        <div class="metrics" id="btMetrics"></div>
+        <canvas id="btCurve" class="curve"></canvas>
+        <div class="muted small" id="btReasons"></div>
+      </div>
+      <div class="card">
+        <h2>الصفقات</h2>
+        <div class="table-wrap"><table><thead><tr><th>السهم</th><th>الدخول</th><th>الخروج</th><th>الربح</th><th>السبب</th></tr></thead><tbody id="btTrades"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- التنبيهات -->
+  <section class="tab" id="tab-alerts">
+    <div class="card">
+      <h2>إعدادات التنبيه على هذا الجهاز</h2>
+      <div class="btns">
+        <button id="btnNotif">تفعيل إشعارات المتصفح</button>
+        <button id="btnSound">الصوت: يعمل</button>
+      </div>
+      <p class="muted small" id="notifNote"></p>
+    </div>
+    <div class="card" id="extAlerts" hidden>
+      <h2>تيليجرام و Webhook (من الخادم)</h2>
+      <p class="muted small">التنبيهات تصلك حتى والتطبيق مغلق ما دام الخادم يعمل. أنشئ بوت تيليجرام بنفسك عبر BotFather ثم ضع بياناته هنا.</p>
+      <div class="form">
+        <label class="wide"><input type="checkbox" id="tgOn"> تيليجرام</label>
+        <label class="wide">Bot token <input id="tgToken" autocomplete="off"></label>
+        <label class="wide">Chat ID <input id="tgChat" inputmode="numeric"></label>
+        <label class="wide"><input type="checkbox" id="whOn"> Webhook</label>
+        <label class="wide">الرابط <input id="whUrl" placeholder="https://..." autocomplete="off"></label>
+      </div>
+      <div class="btns"><button class="primary" id="btnSaveAlerts">حفظ</button><button id="btnTestAlert">إرسال تنبيه تجريبي</button></div>
+      <p class="small" id="alertSaveNote"></p>
+    </div>
+    <div class="card">
+      <h2>سجل التنبيهات</h2>
+      <div id="alertsList" class="list"></div>
+    </div>
+  </section>
+
+  <!-- الإعدادات -->
+  <section class="tab" id="tab-settings">
+    <div class="card">
+      <h2>مصدر الأسعار</h2>
+      <div id="srcChoices" class="choices"></div>
+      <div id="csvBox" hidden>
+        <p class="muted small">ارفع ملف CSV حقيقي لكل سهم، واسم الملف هو رمز السهم (مثل 2222.csv). الأعمدة: datetime,open,high,low,close,volume بتوقيت الرياض.</p>
+        <input type="file" id="csvFiles" accept=".csv,text/csv" multiple>
+        <div id="csvList" class="muted small"></div>
+      </div>
+      <p class="muted small" id="srcHelp"></p>
+    </div>
+    <div class="card">
+      <h2>الأسهم المراقبة</h2>
+      <div class="inline"><input id="symInput" maxlength="4" inputmode="numeric" placeholder="رمز من 4 أرقام"><button id="btnAddSym">إضافة</button></div>
+      <div class="chips" id="symEdit"></div>
+    </div>
+    <div class="card">
+      <h2>الاستراتيجية</h2>
+      <div class="form" id="paramForm"></div>
+      <p class="muted small" id="sizeNote"></p>
+      <button class="primary full" id="btnSaveParams">حفظ الإعدادات</button>
+      <p class="small" id="paramNote"></p>
+    </div>
+    <div class="card">
+      <h2>عن النسخة</h2>
+      <p class="muted small">Saudi AI Trader V4 — محرك واحد للاختبار التاريخي والتداول الورقي. الاستراتيجية شراء فقط على شموع 5 أو 15 أو 30 دقيقة: نمط شموع شرائي (ابتلاع، مطرقة، خط ثاقب، نجمة الصباح) مع اتجاه صاعد (EMA20 فوق EMA50) وفوق VWAP و RSI بين 45 و70 وحجم فوق المتوسط. الخروج: وقف 5% أو هدف أو نمط بيعي أو كسر EMA20 أو انتهاء المدة أو نهاية الجلسة.</p>
+      <p class="muted small" id="modeNote"></p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button data-tab="home" class="active"><span>⌂</span>الرئيسية</button>
+  <button data-tab="chart"><span>▥</span>الشارت</button>
+  <button data-tab="bt"><span>⟲</span>الاختبار</button>
+  <button data-tab="alerts"><span>🔔</span>التنبيهات<i id="alertDot" hidden></i></button>
+  <button data-tab="settings"><span>⚙</span>الإعدادات</button>
+</nav>
+<div id="toasts"></div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

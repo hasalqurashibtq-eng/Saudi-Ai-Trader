@@ -1,0 +1,28 @@
+{
+  "source": "yahoo",
+  "yahoo_suffix": ".SR",
+  "csv_folder": "data/csv",
+  "symbols": ["2222", "1120", "2010", "7010", "1180"],
+  "poll_seconds": 60,
+  "demo_speed_seconds": 3,
+  "history_days": 10,
+  "autostart": true,
+  "strategy": {
+    "timeframe_min": 5,
+    "initial_capital": 1000,
+    "risk_per_trade_pct": 1.0,
+    "stop_loss_pct": 5.0,
+    "take_profit_pct": 1.5,
+    "max_hold_min": 30,
+    "max_positions": 3,
+    "commission_pct": 0.155,
+    "vat_pct": 15,
+    "slippage_pct": 0.05
+  },
+  "alerts": {
+    "types": ["signal", "entry", "exit"],
+    "telegram": {"enabled": false, "bot_token": "", "chat_id": ""},
+    "webhook": {"enabled": false, "url": ""}
+  },
+  "access_key": ""
+}
