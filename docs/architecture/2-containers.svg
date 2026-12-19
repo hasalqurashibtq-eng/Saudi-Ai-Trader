@@ -1,0 +1,90 @@
+<svg viewBox="0 0 900 785" role="img" aria-label="Containers: a vanilla JS web app talks to a standard-library Python app over HTTP with an access key; the Python app keeps JSON and CSV files and calls Yahoo Finance, Telegram and a webhook. A standalone HTML page runs without the server." xmlns="http://www.w3.org/2000/svg"><style>.bt{font:800 15px Figtree,sans-serif}.bk{font:600 12px Figtree,sans-serif}.bd{font:400 12.5px Figtree,sans-serif}.al{font:600 12px Figtree,sans-serif}.bl{font:800 14px Figtree,sans-serif}.bb{font:800 11px Figtree,sans-serif}</style><rect width="100%" height="100%" fill="#fff"/><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111418"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#111418" stroke-width="1.2" opacity=".18"/></pattern></defs><circle cx="450.0" cy="20" r="16" fill="#111418" stroke="#111418" stroke-width="1.5"/>
+<rect x="340" y="30" width="220" height="92" rx="18" fill="#111418" stroke="#111418" stroke-width="1.5"/>
+<text x="450.0" y="54" text-anchor="middle" class="bt" fill="#fff">Hassan</text>
+<text x="450.0" y="70" text-anchor="middle" class="bk" fill="#fff" opacity=".85">[Person]</text>
+<text x="450.0" y="88" text-anchor="middle" class="bd" fill="#fff">iPhone Safari or Mac browser</text>
+<rect x="10" y="140" width="880" height="485" rx="16" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="876" y="616" text-anchor="end" class="bl">Saudi AI Trader V4  [Software system]</text>
+<rect x="30" y="170" width="240" height="135" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="150.0" y="196" text-anchor="middle" class="bt" fill="#ffffff">Web app</text>
+<text x="150.0" y="214" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[HTML, CSS, vanilla JS]</text>
+<text x="150.0" y="234" text-anchor="middle" class="bd" fill="#ffffff">Arabic RTL mobile UI, canvas</text>
+<text x="150.0" y="250" text-anchor="middle" class="bd" fill="#ffffff">charts, PWA manifest. engine.js</text>
+<text x="150.0" y="266" text-anchor="middle" class="bd" fill="#ffffff">can run the strategy in the</text>
+<text x="150.0" y="282" text-anchor="middle" class="bd" fill="#ffffff">page.</text>
+<rect x="345" y="170" width="210" height="135" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="450.0" y="196" text-anchor="middle" class="bt" fill="#ffffff">Browser localStorage</text>
+<text x="450.0" y="214" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Browser storage]</text>
+<text x="450.0" y="234" text-anchor="middle" class="bd" fill="#ffffff">Access key, preferences,</text>
+<text x="450.0" y="250" text-anchor="middle" class="bd" fill="#ffffff">local-mode portfolio,</text>
+<text x="450.0" y="266" text-anchor="middle" class="bd" fill="#ffffff">uploaded CSV</text>
+<rect x="630" y="170" width="240" height="135" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="750.0" y="196" text-anchor="middle" class="bt" fill="#ffffff">Standalone page</text>
+<text x="750.0" y="214" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Single HTML file]</text>
+<text x="750.0" y="234" text-anchor="middle" class="bd" fill="#ffffff">dist/saudi-ai-trader-v4.html.</text>
+<text x="750.0" y="250" text-anchor="middle" class="bd" fill="#ffffff">Demo or uploaded CSV only, no</text>
+<text x="750.0" y="266" text-anchor="middle" class="bd" fill="#ffffff">server, no live prices.</text>
+<rect x="30" y="360" width="300" height="215" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="180.0" y="386" text-anchor="middle" class="bt" fill="#ffffff">Python app</text>
+<text x="180.0" y="404" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Python 3.8+, standard library only]</text>
+<text x="180.0" y="424" text-anchor="middle" class="bd" fill="#ffffff">run.py + trader/. http.server on port</text>
+<text x="180.0" y="440" text-anchor="middle" class="bd" fill="#ffffff">8000 with a JSON API, live polling</text>
+<text x="180.0" y="456" text-anchor="middle" class="bd" fill="#ffffff">thread, strategy, backtest and alerts.</text>
+<text x="180.0" y="472" text-anchor="middle" class="bd" fill="#ffffff">CLI: --backtest and --test.</text>
+<rect x="410" y="345" width="465" height="245" rx="16" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="424" y="365" text-anchor="start" class="bl">Local files</text>
+<rect x="425" y="375" width="210" height="90" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="530.0" y="401" text-anchor="middle" class="bt" fill="#ffffff">config.json</text>
+<text x="530.0" y="419" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[JSON file]</text>
+<text x="530.0" y="439" text-anchor="middle" class="bd" fill="#ffffff">Settings and the access key</text>
+<rect x="650" y="375" width="210" height="90" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="755.0" y="401" text-anchor="middle" class="bt" fill="#ffffff">paper_state.json</text>
+<text x="755.0" y="419" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[JSON file]</text>
+<text x="755.0" y="439" text-anchor="middle" class="bd" fill="#ffffff">Paper portfolio and alert</text>
+<text x="755.0" y="455" text-anchor="middle" class="bd" fill="#ffffff">history</text>
+<rect x="425" y="480" width="210" height="90" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="530.0" y="506" text-anchor="middle" class="bt" fill="#ffffff">data/csv/</text>
+<text x="530.0" y="524" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[CSV folder]</text>
+<text x="530.0" y="544" text-anchor="middle" class="bd" fill="#ffffff">Your candle files</text>
+<rect x="650" y="480" width="210" height="90" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="755.0" y="506" text-anchor="middle" class="bt" fill="#ffffff">last_backtest.json</text>
+<text x="755.0" y="524" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[JSON file]</text>
+<text x="755.0" y="544" text-anchor="middle" class="bd" fill="#ffffff">Full report of the last</text>
+<text x="755.0" y="560" text-anchor="middle" class="bd" fill="#ffffff">backtest</text>
+<rect x="30" y="665" width="230" height="100" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="145.0" y="691" text-anchor="middle" class="bt" fill="#ffffff">Yahoo Finance</text>
+<text x="145.0" y="709" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External API]</text>
+<text x="145.0" y="729" text-anchor="middle" class="bd" fill="#ffffff">Saudi candles, about 15 min</text>
+<text x="145.0" y="745" text-anchor="middle" class="bd" fill="#ffffff">delayed</text>
+<rect x="330" y="665" width="230" height="100" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="330" y="665" width="230" height="100" rx="12" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="445.0" y="691" text-anchor="middle" class="bt" fill="#ffffff">Telegram Bot API</text>
+<text x="445.0" y="709" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External, optional]</text>
+<text x="445.0" y="729" text-anchor="middle" class="bd" fill="#ffffff">Alerts to your phone</text>
+<rect x="630" y="665" width="240" height="100" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="630" y="665" width="240" height="100" rx="12" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="750.0" y="691" text-anchor="middle" class="bt" fill="#ffffff">Webhook endpoint</text>
+<text x="750.0" y="709" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External, optional]</text>
+<text x="750.0" y="729" text-anchor="middle" class="bd" fill="#ffffff">Any URL that accepts JSON</text>
+<polyline points="370,122 180,168" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="330" y="100" text-anchor="end" class="al">Opens LAN link</text>
+<text x="330" y="115" text-anchor="end" class="al">?key=...</text>
+<polyline points="530,122 720,168" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="572" y="100" text-anchor="start" class="al">Opens the file or</text>
+<text x="572" y="115" text-anchor="start" class="al">the Claude artifact</text>
+<polyline points="270,238 343,238" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="306" y="230" text-anchor="middle" class="al">saves</text>
+<polyline points="630,238 557,238" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="594" y="230" text-anchor="middle" class="al">saves</text>
+<polyline points="110,305 110,358" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="118" y="326" text-anchor="start" class="al">Calls /api/* JSON</text>
+<text x="118" y="341" text-anchor="start" class="al">with X-Key header</text>
+<polyline points="270,358 270,307" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="278" y="336" text-anchor="start" class="al">Serves web/</text>
+<polyline points="330,470 408,470" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="369" y="446" text-anchor="middle" class="al">reads and</text>
+<text x="369" y="461" text-anchor="middle" class="al">writes</text>
+<polyline points="110,575 110,663" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="118" y="650" text-anchor="start" class="al">HTTPS GET, every 60 s</text>
+<polyline points="250,575 420,663" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="330" y="605" text-anchor="start" class="al">sendMessage</text>
+<polyline points="310,575 720,663" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="605" y="652" text-anchor="end" class="al">POST JSON</text></svg>

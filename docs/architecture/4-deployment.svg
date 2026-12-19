@@ -1,0 +1,61 @@
+<svg viewBox="0 0 900 600" role="img" aria-label="Deployment: the Python app runs on Hassan&#x27;s Mac or PC; the iPhone opens it over home Wi-Fi with an access key; Yahoo Finance and Telegram are reached over HTTPS; the code lives on GitHub and the standalone page on claude.ai." xmlns="http://www.w3.org/2000/svg"><style>.bt{font:800 15px Figtree,sans-serif}.bk{font:600 12px Figtree,sans-serif}.bd{font:400 12.5px Figtree,sans-serif}.al{font:600 12px Figtree,sans-serif}.bl{font:800 14px Figtree,sans-serif}.bb{font:800 11px Figtree,sans-serif}</style><rect width="100%" height="100%" fill="#fff"/><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111418"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#111418" stroke-width="1.2" opacity=".18"/></pattern></defs><rect x="10" y="14" width="440" height="330" rx="16" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="24" y="36" text-anchor="start" class="bl">Mac or Windows PC  [Device]</text>
+<rect x="30" y="52" width="400" height="150" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="230.0" y="78" text-anchor="middle" class="bt" fill="#ffffff">Python app</text>
+<text x="230.0" y="96" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[python3 run.py, port 8000]</text>
+<text x="230.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">Listens on 0.0.0.0 so the iPhone can reach it. The</text>
+<text x="230.0" y="132" text-anchor="middle" class="bd" fill="#ffffff">--local flag keeps it on this computer only.</text>
+<rect x="30" y="222" width="160" height="100" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="110.0" y="248" text-anchor="middle" class="bt" fill="#ffffff">Local files</text>
+<text x="110.0" y="266" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[JSON, CSV]</text>
+<text x="110.0" y="286" text-anchor="middle" class="bd" fill="#ffffff">config, state, CSV,</text>
+<text x="110.0" y="302" text-anchor="middle" class="bd" fill="#ffffff">reports</text>
+<rect x="205" y="222" width="225" height="100" rx="12" fill="#b07a00" stroke="#b07a00" stroke-width="1.5"/>
+<text x="317.5" y="248" text-anchor="middle" class="bt" fill="#ffffff">Launchers</text>
+<text x="317.5" y="266" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[.command and .bat]</text>
+<text x="317.5" y="286" text-anchor="middle" class="bd" fill="#ffffff">Double-click to start. The Mac</text>
+<text x="317.5" y="302" text-anchor="middle" class="bd" fill="#ffffff">one opens the browser.</text>
+<rect x="590" y="14" width="300" height="330" rx="16" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="604" y="36" text-anchor="start" class="bl">iPhone  [Device]</text>
+<rect x="610" y="52" width="260" height="150" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="740.0" y="78" text-anchor="middle" class="bt" fill="#ffffff">Web app in Safari</text>
+<text x="740.0" y="96" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Added to Home Screen]</text>
+<text x="740.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">Same files served by the Python</text>
+<text x="740.0" y="132" text-anchor="middle" class="bd" fill="#ffffff">app, opened at the LAN link with</text>
+<text x="740.0" y="148" text-anchor="middle" class="bd" fill="#ffffff">the key</text>
+<rect x="610" y="222" width="260" height="100" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="740.0" y="248" text-anchor="middle" class="bt" fill="#ffffff">Standalone page</text>
+<text x="740.0" y="266" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Artifact or HTML file]</text>
+<text x="740.0" y="286" text-anchor="middle" class="bd" fill="#ffffff">Demo or CSV, no computer needed</text>
+<polyline points="608,127 432,127" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="520" y="150" text-anchor="middle" class="al">LAN-IP:8000/?key=</text>
+<text x="520" y="165" text-anchor="middle" class="al">home Wi-Fi,</text>
+<text x="520" y="180" text-anchor="middle" class="al">plain HTTP</text>
+<rect x="10" y="390" width="880" height="190" rx="16" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="24" y="412" text-anchor="start" class="bl">Internet</text>
+<rect x="30" y="425" width="200" height="135" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="130.0" y="451" text-anchor="middle" class="bt" fill="#ffffff">Yahoo Finance</text>
+<text x="130.0" y="469" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[query1.finance.yahoo.com]</text>
+<text x="130.0" y="489" text-anchor="middle" class="bd" fill="#ffffff">Delayed candles</text>
+<rect x="250" y="425" width="200" height="135" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="250" y="425" width="200" height="135" rx="12" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="350.0" y="451" text-anchor="middle" class="bt" fill="#ffffff">Telegram</text>
+<text x="350.0" y="469" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[api.telegram.org, optional]</text>
+<text x="350.0" y="489" text-anchor="middle" class="bd" fill="#ffffff">Alerts to your Telegram</text>
+<text x="350.0" y="505" text-anchor="middle" class="bd" fill="#ffffff">app</text>
+<rect x="470" y="425" width="200" height="135" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="570.0" y="451" text-anchor="middle" class="bt" fill="#ffffff">GitHub</text>
+<text x="570.0" y="469" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Code hosting]</text>
+<text x="570.0" y="489" text-anchor="middle" class="bd" fill="#ffffff">Saudi-Ai-Trader repo: V4</text>
+<text x="570.0" y="505" text-anchor="middle" class="bd" fill="#ffffff">on main, backup-before-v4</text>
+<text x="570.0" y="521" text-anchor="middle" class="bd" fill="#ffffff">branch</text>
+<rect x="690" y="425" width="180" height="135" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="780.0" y="451" text-anchor="middle" class="bt" fill="#ffffff">claude.ai</text>
+<text x="780.0" y="469" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Artifact hosting]</text>
+<text x="780.0" y="489" text-anchor="middle" class="bd" fill="#ffffff">Hosts the standalone</text>
+<text x="780.0" y="505" text-anchor="middle" class="bd" fill="#ffffff">iPhone page</text>
+<polyline points="110,344 110,423" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="118" y="372" text-anchor="start" class="al">HTTPS</text>
+<polyline points="300,344 340,423" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="326" y="368" text-anchor="start" class="al">HTTPS</text>
+<polyline points="780,423 780,324" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="788" y="372" text-anchor="start" class="al">opens page</text>
+<polyline points="420,344 540,423" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)" stroke-dasharray="6 5"/>
+<text x="488" y="368" text-anchor="start" class="al">code (not runtime)</text></svg>

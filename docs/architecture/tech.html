@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saudi AI Trader V4 · C4 model</title>
+<meta name="claude:search" content="C4 model architecture diagrams of a paper-trading app for Saudi stocks: system context, containers, components and deployment, drawn as inline SVG with a technology list. Shows a standard-library Python server, a vanilla JavaScript web app, delayed market data, optional Telegram and webhook alerts. Software architecture diagram, tech stack overview.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f6);--mut:light-dark(#4b5563,#a3acba);--line:light-dark(#e3e7ee,#262c36);--panel:light-dark(#f4f6fa,#161b23);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
+header{border-bottom:10px solid var(--blue);position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-20px;height:10px;background:linear-gradient(90deg,var(--red) 0 25%,var(--amber) 25% 50%,var(--green) 50% 75%,var(--ink) 75%)}
+.hero{max-width:1240px;margin:0 auto;padding:36px 16px 40px;display:grid;gap:20px}
+h1{font-weight:800;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0}
+.lede{font-size:18px;max-width:68ch;margin:0;color:var(--mut)}
+.ar{font-family:"IBM Plex Sans Arabic",Figtree,sans-serif;font-size:17px;line-height:1.8;max-width:70ch;margin:0}
+.hero .ar{border-inline-start:6px solid var(--amber);padding-inline-start:12px}
+nav{display:flex;gap:8px;padding:30px 0 6px;flex-wrap:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:9px 16px;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--ink);color:var(--bg);outline:none}
+@media(min-width:900px){nav{position:sticky;top:0;background:var(--bg);z-index:2;padding-bottom:10px}}
+section{padding-top:40px;border-top:1px solid var(--line);margin-top:36px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+h2{font-size:clamp(26px,4vw,36px);font-weight:800;margin:0;line-height:1.1}
+.head p{margin:0;color:var(--mut)}
+section>.ar{margin:12px 0 0}
+figure{margin:18px 0 0}
+.fig{background:var(--panel);border-radius:16px;padding:12px;color:var(--ink)}
+.fig svg{display:block;width:100%;min-width:780px;height:auto}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+svg .bt{font:800 15px Figtree,sans-serif}svg .bk{font:600 12px Figtree,sans-serif}svg .bd{font:400 12.5px Figtree,sans-serif}
+svg .al{font:600 12px Figtree,sans-serif;fill:currentColor}svg .bl{font:800 14px Figtree,sans-serif;fill:currentColor}
+svg .badge{fill:var(--amber)}svg .bb{font:800 11px Figtree,sans-serif;fill:#111418}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+summary:focus-visible,.copy:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.els{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:8px}
+.els li{background:var(--panel);border-radius:10px;padding:10px 12px}.els span{color:var(--mut);font-size:14px}.els span::before{content:"[ "}.els span::after{content:" ] "}
+.legend{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px}
+.legend li{display:flex;align-items:center;gap:8px}
+.sw{width:22px;height:16px;border-radius:5px;display:inline-block}
+.sw.person{background:#111418;box-shadow:0 0 0 1.5px var(--ink)}.sw.system{background:#0a5cff}.sw.container{background:#2f6fe8}.sw.component{background:#5b8ef0}.sw.store{background:#0d8a55}.sw.external{background:#6b7280}
+.sw.optional{background:#6b7280;outline:2px dashed var(--ink);outline-offset:1px}.sw.notbuilt{border:2px dashed var(--ink);background:repeating-linear-gradient(45deg,transparent 0 4px,var(--line) 4px 6px)}.sw.dev{background:#b07a00}
+.tech{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:18px}
+.grp{background:var(--panel);border-radius:14px;padding:14px 16px}
+.grp h3{margin:0 0 8px;font-size:16px}
+.grp:last-child{background:transparent;border:2px dashed var(--line)}
+.chips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.chips li{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 10px;font-size:14px}
+pre{background:var(--panel);border-radius:12px;padding:14px;font-size:13px;line-height:1.5}
+.copy{font:600 15px Figtree,sans-serif;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;margin:8px 0}
+.note{font-size:14px;color:var(--mut)}
+</style></head><body>
+<header><div class="hero">
+  <h1>Saudi AI Trader V4, as it is built today</h1>
+  <p class="lede">A C4 model drawn from the V4 code: one Python program using only the standard library, one Arabic web app with no framework, delayed prices from Yahoo Finance, and optional Telegram or webhook alerts. No real orders are sent anywhere.</p>
+  <p class="ar" lang="ar" dir="rtl">مخطط C4 لأدوات وتقنيات المتداول السعودي الذكي V4 كما هي في الكود الآن: بايثون بدون مكتبات إضافية، وواجهة عربية بـ HTML وJavaScript، وأسعار متأخرة من ياهو فاينانس، وتنبيهات اختيارية. تداول ورقي فقط.</p>
+  <ul class="legend"><li><i class="sw person"></i>Person</li><li><i class="sw system"></i>Software system</li><li><i class="sw container"></i>Container</li><li><i class="sw component"></i>Component</li><li><i class="sw store"></i>Storage</li><li><i class="sw external"></i>External system</li><li><i class="sw optional"></i>Optional, off by default</li><li><i class="sw notbuilt"></i>Not built</li><li><i class="sw dev"></i>Build or test tool</li></ul>
+</div></header>
+<main>
+<nav class="scroll" aria-label="Views"><a href="#context">1 · System context</a><a href="#containers">2 · Containers</a><a href="#python">3a · Components: Python app</a><a href="#webapp">3b · Components: Web app</a><a href="#deployment">Deployment (extra view)</a><a href="#stack">Tech list</a><a href="#source">Mermaid source</a></nav>
+
+<section id="context">
+  <div class="head"><h2>1 · System context</h2><p>Who uses the system and what it talks to.</p></div>
+  <p class="ar" lang="ar" dir="rtl">المستوى الأول: أنت تستخدم البرنامج من الآيفون أو الماك. البرنامج يجلب الشموع من ياهو فاينانس أو من ملفات CSV، ويرسل التنبيهات إلى تيليجرام أو Webhook إن فعّلتهما. أرقام وتداول السعودية غير مبنيين بعد.</p>
+  <figure><div class="scroll fig"><svg viewBox="0 0 900 590" role="img" aria-label="System context: Hassan uses Saudi AI Trader V4, which reads candles from Yahoo Finance or CSV files and can send alerts to Telegram or a webhook." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="1.2" opacity=".18"/></pattern></defs><circle cx="450.0" cy="26" r="16" fill="#111418" stroke="currentColor" stroke-width="1.5"/>
+<rect x="345" y="36" width="210" height="110" rx="18" fill="#111418" stroke="currentColor" stroke-width="1.5"/>
+<text x="450.0" y="60" text-anchor="middle" class="bt" fill="#fff">Hassan</text>
+<text x="450.0" y="76" text-anchor="middle" class="bk" fill="#fff" opacity=".85">[Person]</text>
+<text x="450.0" y="94" text-anchor="middle" class="bd" fill="#fff">Paper-trades Saudi stocks</text>
+<text x="450.0" y="110" text-anchor="middle" class="bd" fill="#fff">from iPhone Safari or a Mac</text>
+<text x="450.0" y="126" text-anchor="middle" class="bd" fill="#fff">browser</text>
+<rect x="320" y="230" width="260" height="150" rx="12" fill="#0a5cff" stroke="#0a5cff" stroke-width="1.5"/>
+<text x="450.0" y="256" text-anchor="middle" class="bt" fill="#ffffff">Saudi AI Trader V4</text>
+<text x="450.0" y="274" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Software system]</text>
+<text x="450.0" y="294" text-anchor="middle" class="bd" fill="#ffffff">Paper trading only. Candle strategy</text>
+<text x="450.0" y="310" text-anchor="middle" class="bd" fill="#ffffff">on 5/15/30-min bars, 1,000 SAR</text>
+<text x="450.0" y="326" text-anchor="middle" class="bd" fill="#ffffff">practice portfolio, alerts and</text>
+<text x="450.0" y="342" text-anchor="middle" class="bd" fill="#ffffff">backtest. Sends no real orders.</text>
+<rect x="20" y="245" width="180" height="110" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="110.0" y="271" text-anchor="middle" class="bt" fill="#ffffff">Yahoo Finance</text>
+<text x="110.0" y="289" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External, unofficial API]</text>
+<text x="110.0" y="309" text-anchor="middle" class="bd" fill="#ffffff">Real Saudi candles</text>
+<text x="110.0" y="325" text-anchor="middle" class="bd" fill="#ffffff">(.SR), about 15 min</text>
+<text x="110.0" y="341" text-anchor="middle" class="bd" fill="#ffffff">delayed, no key</text>
+<rect x="670" y="185" width="210" height="110" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="670" y="185" width="210" height="110" rx="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="775.0" y="211" text-anchor="middle" class="bt" fill="#ffffff">Telegram Bot API</text>
+<text x="775.0" y="229" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External, optional]</text>
+<text x="775.0" y="249" text-anchor="middle" class="bd" fill="#ffffff">Your own bot; off until you</text>
+<text x="775.0" y="265" text-anchor="middle" class="bd" fill="#ffffff">add token and chat ID</text>
+<rect x="768.4" y="175" width="103.60000000000001" height="20" rx="10" class="badge" fill="#ffb400"/>
+<text x="820.2" y="189" text-anchor="middle" class="bb" fill="#111418">off by default</text>
+<rect x="670" y="320" width="210" height="110" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="670" y="320" width="210" height="110" rx="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="775.0" y="346" text-anchor="middle" class="bt" fill="#ffffff">Webhook endpoint</text>
+<text x="775.0" y="364" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External, optional]</text>
+<text x="775.0" y="384" text-anchor="middle" class="bd" fill="#ffffff">Any URL that accepts JSON;</text>
+<text x="775.0" y="400" text-anchor="middle" class="bd" fill="#ffffff">off by default</text>
+<rect x="768.4" y="310" width="103.60000000000001" height="20" rx="10" class="badge" fill="#ffb400"/>
+<text x="820.2" y="324" text-anchor="middle" class="bb" fill="#111418">off by default</text>
+<rect x="345" y="470" width="210" height="100" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="450.0" y="496" text-anchor="middle" class="bt" fill="#ffffff">CSV candle files</text>
+<text x="450.0" y="514" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Data you supply]</text>
+<text x="450.0" y="534" text-anchor="middle" class="bd" fill="#ffffff">datetime, open, high, low,</text>
+<text x="450.0" y="550" text-anchor="middle" class="bd" fill="#ffffff">close, volume (Riyadh time)</text>
+<rect x="15" y="455" width="265" height="115" rx="12" fill="url(#hatch)" stroke="currentColor" stroke-width="1.6" stroke-dasharray="7 5" opacity=".85"/>
+<text x="147.5" y="481" text-anchor="middle" class="bt" fill="currentColor">Argaam / Saudi Exchange feed</text>
+<text x="147.5" y="499" text-anchor="middle" class="bk" fill="currentColor" opacity=".85">[Not built]</text>
+<text x="147.5" y="519" text-anchor="middle" class="bd" fill="currentColor">Licensed real-time sources, need a</text>
+<text x="147.5" y="535" text-anchor="middle" class="bd" fill="currentColor">paid key. Named in the README only.</text>
+<rect x="200.4" y="445" width="71.6" height="20" rx="10" class="badge" fill="#ffb400"/>
+<text x="236.2" y="459" text-anchor="middle" class="bb" fill="#111418">not built</text>
+<polyline points="450,146 450,228" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="460" y="182" text-anchor="start" class="al">Uses on iPhone or Mac</text>
+<text x="460" y="197" text-anchor="start" class="al">(home Wi-Fi + access key)</text>
+<polyline points="320,300 202,300" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="260" y="276" text-anchor="middle" class="al">Fetches candles</text>
+<text x="260" y="291" text-anchor="middle" class="al">HTTPS, every 60 s</text>
+<polyline points="580,240 668,240" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="624" y="230" text-anchor="middle" class="al">Sends alerts</text>
+<polyline points="580,370 668,370" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="624" y="360" text-anchor="middle" class="al">POSTs JSON</text>
+<polyline points="450,380 450,468" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="460" y="428" text-anchor="start" class="al">Reads candles</text></svg></div>
+  <figcaption>Who uses the system and what it talks to. On a phone, swipe sideways or pinch to zoom.</figcaption></figure>
+  <details><summary>Read this view as a list</summary><ul class="els"><li><b>Hassan</b> <span>Person</span> Uses the app on iPhone Safari or a Mac browser</li><li><b>Saudi AI Trader V4</b> <span>Software system</span> Paper trading only, no real orders</li><li><b>Yahoo Finance</b> <span>External</span> Real candles, ~15 min delayed, unofficial</li><li><b>Telegram Bot API</b> <span>External, optional</span> Off by default</li><li><b>Webhook endpoint</b> <span>External, optional</span> Off by default</li><li><b>CSV candle files</b> <span>Data you supply</span> Read from data/csv/</li><li><b>Argaam / Saudi Exchange</b> <span>Not built</span> Paid licensed feeds, README mention only</li></ul></details>
+</section>
+<section id="containers">
+  <div class="head"><h2>2 · Containers</h2><p>The pieces that run, and how they talk.</p></div>
+  <p class="ar" lang="ar" dir="rtl">المستوى الثاني: الواجهة (HTML وJS) تكلّم برنامج بايثون عبر HTTP بمفتاح وصول. بايثون يحفظ الإعدادات والمحفظة الورقية في ملفات JSON ويقرأ ملفات CSV. الصفحة المستقلة تعمل وحدها بدون خادم.</p>
+  <figure><div class="scroll fig"><svg viewBox="0 0 900 785" role="img" aria-label="Containers: a vanilla JS web app talks to a standard-library Python app over HTTP with an access key; the Python app keeps JSON and CSV files and calls Yahoo Finance, Telegram and a webhook. A standalone HTML page runs without the server." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="1.2" opacity=".18"/></pattern></defs><circle cx="450.0" cy="20" r="16" fill="#111418" stroke="currentColor" stroke-width="1.5"/>
+<rect x="340" y="30" width="220" height="92" rx="18" fill="#111418" stroke="currentColor" stroke-width="1.5"/>
+<text x="450.0" y="54" text-anchor="middle" class="bt" fill="#fff">Hassan</text>
+<text x="450.0" y="70" text-anchor="middle" class="bk" fill="#fff" opacity=".85">[Person]</text>
+<text x="450.0" y="88" text-anchor="middle" class="bd" fill="#fff">iPhone Safari or Mac browser</text>
+<rect x="10" y="140" width="880" height="485" rx="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="876" y="616" text-anchor="end" class="bl">Saudi AI Trader V4  [Software system]</text>
+<rect x="30" y="170" width="240" height="135" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="150.0" y="196" text-anchor="middle" class="bt" fill="#ffffff">Web app</text>
+<text x="150.0" y="214" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[HTML, CSS, vanilla JS]</text>
+<text x="150.0" y="234" text-anchor="middle" class="bd" fill="#ffffff">Arabic RTL mobile UI, canvas</text>
+<text x="150.0" y="250" text-anchor="middle" class="bd" fill="#ffffff">charts, PWA manifest. engine.js</text>
+<text x="150.0" y="266" text-anchor="middle" class="bd" fill="#ffffff">can run the strategy in the</text>
+<text x="150.0" y="282" text-anchor="middle" class="bd" fill="#ffffff">page.</text>
+<rect x="345" y="170" width="210" height="135" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="450.0" y="196" text-anchor="middle" class="bt" fill="#ffffff">Browser localStorage</text>
+<text x="450.0" y="214" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Browser storage]</text>
+<text x="450.0" y="234" text-anchor="middle" class="bd" fill="#ffffff">Access key, preferences,</text>
+<text x="450.0" y="250" text-anchor="middle" class="bd" fill="#ffffff">local-mode portfolio,</text>
+<text x="450.0" y="266" text-anchor="middle" class="bd" fill="#ffffff">uploaded CSV</text>
+<rect x="630" y="170" width="240" height="135" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="750.0" y="196" text-anchor="middle" class="bt" fill="#ffffff">Standalone page</text>
+<text x="750.0" y="214" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Single HTML file]</text>
+<text x="750.0" y="234" text-anchor="middle" class="bd" fill="#ffffff">dist/saudi-ai-trader-v4.html.</text>
+<text x="750.0" y="250" text-anchor="middle" class="bd" fill="#ffffff">Demo or uploaded CSV only, no</text>
+<text x="750.0" y="266" text-anchor="middle" class="bd" fill="#ffffff">server, no live prices.</text>
+<rect x="30" y="360" width="300" height="215" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="180.0" y="386" text-anchor="middle" class="bt" fill="#ffffff">Python app</text>
+<text x="180.0" y="404" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Python 3.8+, standard library only]</text>
+<text x="180.0" y="424" text-anchor="middle" class="bd" fill="#ffffff">run.py + trader/. http.server on port</text>
+<text x="180.0" y="440" text-anchor="middle" class="bd" fill="#ffffff">8000 with a JSON API, live polling</text>
+<text x="180.0" y="456" text-anchor="middle" class="bd" fill="#ffffff">thread, strategy, backtest and alerts.</text>
+<text x="180.0" y="472" text-anchor="middle" class="bd" fill="#ffffff">CLI: --backtest and --test.</text>
+<rect x="410" y="345" width="465" height="245" rx="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="424" y="365" text-anchor="start" class="bl">Local files</text>
+<rect x="425" y="375" width="210" height="90" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="530.0" y="401" text-anchor="middle" class="bt" fill="#ffffff">config.json</text>
+<text x="530.0" y="419" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[JSON file]</text>
+<text x="530.0" y="439" text-anchor="middle" class="bd" fill="#ffffff">Settings and the access key</text>
+<rect x="650" y="375" width="210" height="90" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="755.0" y="401" text-anchor="middle" class="bt" fill="#ffffff">paper_state.json</text>
+<text x="755.0" y="419" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[JSON file]</text>
+<text x="755.0" y="439" text-anchor="middle" class="bd" fill="#ffffff">Paper portfolio and alert</text>
+<text x="755.0" y="455" text-anchor="middle" class="bd" fill="#ffffff">history</text>
+<rect x="425" y="480" width="210" height="90" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="530.0" y="506" text-anchor="middle" class="bt" fill="#ffffff">data/csv/</text>
+<text x="530.0" y="524" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[CSV folder]</text>
+<text x="530.0" y="544" text-anchor="middle" class="bd" fill="#ffffff">Your candle files</text>
+<rect x="650" y="480" width="210" height="90" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="755.0" y="506" text-anchor="middle" class="bt" fill="#ffffff">last_backtest.json</text>
+<text x="755.0" y="524" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[JSON file]</text>
+<text x="755.0" y="544" text-anchor="middle" class="bd" fill="#ffffff">Full report of the last</text>
+<text x="755.0" y="560" text-anchor="middle" class="bd" fill="#ffffff">backtest</text>
+<rect x="30" y="665" width="230" height="100" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="145.0" y="691" text-anchor="middle" class="bt" fill="#ffffff">Yahoo Finance</text>
+<text x="145.0" y="709" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External API]</text>
+<text x="145.0" y="729" text-anchor="middle" class="bd" fill="#ffffff">Saudi candles, about 15 min</text>
+<text x="145.0" y="745" text-anchor="middle" class="bd" fill="#ffffff">delayed</text>
+<rect x="330" y="665" width="230" height="100" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="330" y="665" width="230" height="100" rx="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="445.0" y="691" text-anchor="middle" class="bt" fill="#ffffff">Telegram Bot API</text>
+<text x="445.0" y="709" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External, optional]</text>
+<text x="445.0" y="729" text-anchor="middle" class="bd" fill="#ffffff">Alerts to your phone</text>
+<rect x="630" y="665" width="240" height="100" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="630" y="665" width="240" height="100" rx="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="750.0" y="691" text-anchor="middle" class="bt" fill="#ffffff">Webhook endpoint</text>
+<text x="750.0" y="709" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External, optional]</text>
+<text x="750.0" y="729" text-anchor="middle" class="bd" fill="#ffffff">Any URL that accepts JSON</text>
+<polyline points="370,122 180,168" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="330" y="100" text-anchor="end" class="al">Opens LAN link</text>
+<text x="330" y="115" text-anchor="end" class="al">?key=...</text>
+<polyline points="530,122 720,168" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="572" y="100" text-anchor="start" class="al">Opens the file or</text>
+<text x="572" y="115" text-anchor="start" class="al">the Claude artifact</text>
+<polyline points="270,238 343,238" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="306" y="230" text-anchor="middle" class="al">saves</text>
+<polyline points="630,238 557,238" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="594" y="230" text-anchor="middle" class="al">saves</text>
+<polyline points="110,305 110,358" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="118" y="326" text-anchor="start" class="al">Calls /api/* JSON</text>
+<text x="118" y="341" text-anchor="start" class="al">with X-Key header</text>
+<polyline points="270,358 270,307" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="278" y="336" text-anchor="start" class="al">Serves web/</text>
+<polyline points="330,470 408,470" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="369" y="446" text-anchor="middle" class="al">reads and</text>
+<text x="369" y="461" text-anchor="middle" class="al">writes</text>
+<polyline points="110,575 110,663" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="118" y="650" text-anchor="start" class="al">HTTPS GET, every 60 s</text>
+<polyline points="250,575 420,663" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="330" y="605" text-anchor="start" class="al">sendMessage</text>
+<polyline points="310,575 720,663" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="605" y="652" text-anchor="end" class="al">POST JSON</text></svg></div>
+  <figcaption>The pieces that run, and how they talk. On a phone, swipe sideways or pinch to zoom.</figcaption></figure>
+  <details><summary>Read this view as a list</summary><ul class="els"><li><b>Web app</b> <span>HTML, CSS, vanilla JS</span> Served by the Python app; Arabic RTL, canvas charts, PWA</li><li><b>Standalone page</b> <span>Single HTML file</span> Demo or uploaded CSV, no server</li><li><b>Browser localStorage</b> <span>Browser storage</span> Key, prefs, local portfolio, CSV</li><li><b>Python app</b> <span>Python 3.8+, stdlib only</span> http.server :8000, JSON API, live loop, backtest, alerts</li><li><b>config.json</b> <span>JSON file</span> Settings and access key</li><li><b>paper_state.json</b> <span>JSON file</span> Paper portfolio and alert history</li><li><b>data/csv/</b> <span>CSV folder</span> Your candle files</li><li><b>last_backtest.json</b> <span>JSON file</span> Last backtest report</li></ul></details>
+</section>
+<section id="python">
+  <div class="head"><h2>3a · Components: Python app</h2><p>Inside run.py and the trader/ package.</p></div>
+  <p class="ar" lang="ar" dir="rtl">المستوى الثالث (بايثون): run.py يشغّل الخادم، والخادم يدير حلقة التحديث كل 60 ثانية. الحلقة تجلب الشموع، وتمرّر كل شمعة مغلقة لمحرك الاستراتيجية، وترسل الأحداث لمركز التنبيهات.</p>
+  <figure><div class="scroll fig"><svg viewBox="0 0 900 665" role="img" aria-label="Components of the Python app: run.py starts server.py, which drives the LiveRunner; the LiveRunner fetches bars through data.py, feeds each closed candle to the strategy Engine and pushes events to the AlertHub, which calls Telegram and a webhook." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="1.2" opacity=".18"/></pattern></defs><rect x="10" y="14" width="880" height="500" rx="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="876" y="506" text-anchor="end" class="bl">Python app  [Container]</text>
+<rect x="30" y="36" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="150.0" y="62" text-anchor="middle" class="bt" fill="#ffffff">server.py</text>
+<text x="150.0" y="80" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[http.server, ThreadingHTTPServer]</text>
+<text x="150.0" y="100" text-anchor="middle" class="bd" fill="#ffffff">Serves web/ files and 7 JSON</text>
+<text x="150.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">routes. Checks the key with</text>
+<text x="150.0" y="132" text-anchor="middle" class="bd" fill="#ffffff">hmac. Masks secrets.</text>
+<rect x="330" y="36" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="450.0" y="62" text-anchor="middle" class="bt" fill="#ffffff">run.py</text>
+<text x="450.0" y="80" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[argparse entry point]</text>
+<text x="450.0" y="100" text-anchor="middle" class="bd" fill="#ffffff">Starts the server, or runs</text>
+<text x="450.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">--backtest / --test. Makes</text>
+<text x="450.0" y="132" text-anchor="middle" class="bd" fill="#ffffff">config.json and a random key.</text>
+<rect x="630" y="36" width="240" height="118" rx="12" fill="#b07a00" stroke="#b07a00" stroke-width="1.5"/>
+<text x="750.0" y="62" text-anchor="middle" class="bt" fill="#ffffff">tests/test_core.py</text>
+<text x="750.0" y="80" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[unittest (+ Node.js, optional)]</text>
+<text x="750.0" y="100" text-anchor="middle" class="bd" fill="#ffffff">Indicators, patterns, sizing,</text>
+<text x="750.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">stops, no look-ahead, data,</text>
+<text x="750.0" y="132" text-anchor="middle" class="bd" fill="#ffffff">alerts, JS parity</text>
+<rect x="30" y="200" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="150.0" y="226" text-anchor="middle" class="bt" fill="#ffffff">live.py · LiveRunner</text>
+<text x="150.0" y="244" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[threading]</text>
+<text x="150.0" y="264" text-anchor="middle" class="bd" fill="#ffffff">Background loop: polls every 60</text>
+<text x="150.0" y="280" text-anchor="middle" class="bd" fill="#ffffff">s (demo 3 s), knows market</text>
+<text x="150.0" y="296" text-anchor="middle" class="bd" fill="#ffffff">hours, saves paper_state.json</text>
+<rect x="330" y="200" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="450.0" y="226" text-anchor="middle" class="bt" fill="#ffffff">strategy.py · Engine</text>
+<text x="450.0" y="244" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[dataclasses]</text>
+<text x="450.0" y="264" text-anchor="middle" class="bd" fill="#ffffff">Entry rules, 1% risk sizing, 5%</text>
+<text x="450.0" y="280" text-anchor="middle" class="bd" fill="#ffffff">stop, 1.5% target, 30-min max</text>
+<text x="450.0" y="296" text-anchor="middle" class="bd" fill="#ffffff">hold, fees and slippage</text>
+<rect x="630" y="200" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="750.0" y="226" text-anchor="middle" class="bt" fill="#ffffff">backtest.py</text>
+<text x="750.0" y="244" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Pure Python]</text>
+<text x="750.0" y="264" text-anchor="middle" class="bd" fill="#ffffff">Replays candles through the</text>
+<text x="750.0" y="280" text-anchor="middle" class="bd" fill="#ffffff">Engine. Return, win rate,</text>
+<text x="750.0" y="296" text-anchor="middle" class="bd" fill="#ffffff">drawdown, vs buy-and-hold.</text>
+<rect x="30" y="364" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="150.0" y="390" text-anchor="middle" class="bt" fill="#ffffff">data.py</text>
+<text x="150.0" y="408" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[urllib, csv]</text>
+<text x="150.0" y="428" text-anchor="middle" class="bd" fill="#ffffff">YahooSource, CSVSource,</text>
+<text x="150.0" y="444" text-anchor="middle" class="bd" fill="#ffffff">DemoSource. Resamples 1-min bars</text>
+<text x="150.0" y="460" text-anchor="middle" class="bd" fill="#ffffff">to 5/15/30. models.py: Bar.</text>
+<rect x="330" y="364" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="450.0" y="390" text-anchor="middle" class="bt" fill="#ffffff">alerts.py · AlertHub</text>
+<text x="450.0" y="408" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[threading, urllib]</text>
+<text x="450.0" y="428" text-anchor="middle" class="bd" fill="#ffffff">Keeps the last 300 alerts. Sends</text>
+<text x="450.0" y="444" text-anchor="middle" class="bd" fill="#ffffff">Telegram and webhook from a side</text>
+<text x="450.0" y="460" text-anchor="middle" class="bd" fill="#ffffff">thread.</text>
+<rect x="630" y="364" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="750.0" y="390" text-anchor="middle" class="bt" fill="#ffffff">indicators.py + candles.py</text>
+<text x="750.0" y="408" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Pure Python]</text>
+<text x="750.0" y="428" text-anchor="middle" class="bd" fill="#ffffff">EMA, SMA, RSI(14), session VWAP.</text>
+<text x="750.0" y="444" text-anchor="middle" class="bd" fill="#ffffff">Engulfing, hammer, piercing,</text>
+<text x="750.0" y="460" text-anchor="middle" class="bd" fill="#ffffff">morning star, shooting star.</text>
+<rect x="30" y="555" width="240" height="90" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="150.0" y="581" text-anchor="middle" class="bt" fill="#ffffff">Yahoo Finance</text>
+<text x="150.0" y="599" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External API]</text>
+<text x="150.0" y="619" text-anchor="middle" class="bd" fill="#ffffff">Chart endpoint, .SR symbols</text>
+<rect x="330" y="555" width="230" height="90" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="330" y="555" width="230" height="90" rx="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="445.0" y="581" text-anchor="middle" class="bt" fill="#ffffff">Telegram Bot API</text>
+<text x="445.0" y="599" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Optional]</text>
+<text x="445.0" y="619" text-anchor="middle" class="bd" fill="#ffffff">sendMessage</text>
+<rect x="620" y="555" width="250" height="90" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="620" y="555" width="250" height="90" rx="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="745.0" y="581" text-anchor="middle" class="bt" fill="#ffffff">Webhook endpoint</text>
+<text x="745.0" y="599" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Optional]</text>
+<text x="745.0" y="619" text-anchor="middle" class="bd" fill="#ffffff">POST JSON</text>
+<polyline points="330,95 272,95" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="301" y="87" text-anchor="middle" class="al">starts</text>
+<polyline points="520,154 700,198" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="630" y="166" text-anchor="start" class="al">--backtest</text>
+<polyline points="150,154 150,198" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="158" y="182" text-anchor="start" class="al">start, stop, poll</text>
+<polyline points="270,260 328,260" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="299" y="252" text-anchor="middle" class="al">each bar</text>
+<polyline points="630,260 572,260" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="601" y="252" text-anchor="middle" class="al">replays</text>
+<polyline points="150,318 150,362" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="158" y="346" text-anchor="start" class="al">fetch bars</text>
+<polyline points="250,318 370,362" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="318" y="336" text-anchor="start" class="al">pushes events</text>
+<polyline points="520,318 690,362" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="618" y="333" text-anchor="start" class="al">uses</text>
+<polyline points="150,482 150,553" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="158" y="540" text-anchor="start" class="al">HTTPS</text>
+<polyline points="420,482 420,553" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="428" y="540" text-anchor="start" class="al">HTTPS</text>
+<polyline points="540,482 690,553" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="600" y="540" text-anchor="end" class="al">HTTPS</text></svg></div>
+  <figcaption>Inside run.py and the trader/ package. On a phone, swipe sideways or pinch to zoom.</figcaption></figure>
+  <details><summary>Read this view as a list</summary><ul class="els"><li><b>server.py</b> <span>http.server</span> Static files + 7 JSON routes, hmac key check</li><li><b>run.py</b> <span>argparse</span> Server, --backtest, --test</li><li><b>live.py</b> <span>threading</span> Polling loop, market hours, saves state</li><li><b>strategy.py</b> <span>dataclasses</span> Engine: entries, 1% risk, 5% stop, exits, costs</li><li><b>backtest.py</b> <span>Pure Python</span> Replays candles, reports results</li><li><b>data.py</b> <span>urllib, csv</span> Yahoo, CSV and demo sources, resampling</li><li><b>alerts.py</b> <span>threading, urllib</span> Alert history, Telegram and webhook</li><li><b>indicators.py + candles.py</b> <span>Pure Python</span> EMA, SMA, RSI, VWAP, candle patterns</li><li><b>tests/test_core.py</b> <span>unittest</span> Core tests, optional Node.js parity</li></ul></details>
+</section>
+<section id="webapp">
+  <div class="head"><h2>3b · Components: Web app</h2><p>Inside index.html, app.js and engine.js.</p></div>
+  <p class="ar" lang="ar" dir="rtl">المستوى الثالث (الواجهة): عند الفتح تختار الواجهة الخادم إن ردّ بالمفتاح، وإلا تعمل محليًا بمحرك engine.js داخل المتصفح. الرسوم مرسومة على Canvas بدون مكتبات.</p>
+  <figure><div class="scroll fig"><svg viewBox="0 0 900 665" role="img" aria-label="Components of the web app: app.js picks ServerBackend when the Python API answers, or LocalBackend, which runs engine.js in the page and saves to localStorage." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="1.2" opacity=".18"/></pattern></defs><rect x="10" y="14" width="880" height="500" rx="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="876" y="506" text-anchor="end" class="bl">Web app  [Container]</text>
+<rect x="30" y="36" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="150.0" y="62" text-anchor="middle" class="bt" fill="#ffffff">index.html + style.css</text>
+<text x="150.0" y="80" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[HTML, CSS]</text>
+<text x="150.0" y="100" text-anchor="middle" class="bd" fill="#ffffff">RTL Arabic shell, bottom tab</text>
+<text x="150.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">bar, safe areas for iPhone</text>
+<rect x="330" y="36" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="450.0" y="62" text-anchor="middle" class="bt" fill="#ffffff">manifest + icon.svg</text>
+<text x="450.0" y="80" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Web app manifest]</text>
+<text x="450.0" y="100" text-anchor="middle" class="bd" fill="#ffffff">Add to Home Screen, opens full</text>
+<text x="450.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">screen like an app</text>
+<rect x="630" y="36" width="240" height="118" rx="12" fill="#b07a00" stroke="#b07a00" stroke-width="1.5"/>
+<text x="750.0" y="62" text-anchor="middle" class="bt" fill="#ffffff">build_standalone.py</text>
+<text x="750.0" y="80" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Python build tool]</text>
+<text x="750.0" y="100" text-anchor="middle" class="bd" fill="#ffffff">Inlines CSS and JS into one</text>
+<text x="750.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">dist/ HTML file for the</text>
+<text x="750.0" y="132" text-anchor="middle" class="bd" fill="#ffffff">standalone page</text>
+<rect x="30" y="200" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="150.0" y="226" text-anchor="middle" class="bt" fill="#ffffff">app.js · UI and charts</text>
+<text x="150.0" y="244" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Vanilla JS, Canvas 2D]</text>
+<text x="150.0" y="264" text-anchor="middle" class="bd" fill="#ffffff">Tabs, quotes, positions,</text>
+<text x="150.0" y="280" text-anchor="middle" class="bd" fill="#ffffff">settings, CSV upload. Candle and</text>
+<text x="150.0" y="296" text-anchor="middle" class="bd" fill="#ffffff">equity charts drawn on canvas.</text>
+<rect x="330" y="200" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="450.0" y="226" text-anchor="middle" class="bt" fill="#ffffff">app.js · backend picker</text>
+<text x="450.0" y="244" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[fetch]</text>
+<text x="450.0" y="264" text-anchor="middle" class="bd" fill="#ffffff">Uses the server if /api answers</text>
+<text x="450.0" y="280" text-anchor="middle" class="bd" fill="#ffffff">with the key, otherwise switches</text>
+<text x="450.0" y="296" text-anchor="middle" class="bd" fill="#ffffff">to local mode</text>
+<rect x="630" y="200" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="750.0" y="226" text-anchor="middle" class="bt" fill="#ffffff">app.js · alerts</text>
+<text x="750.0" y="244" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Web Audio, Notifications API]</text>
+<text x="750.0" y="264" text-anchor="middle" class="bd" fill="#ffffff">Toasts and a beep in the page,</text>
+<text x="750.0" y="280" text-anchor="middle" class="bd" fill="#ffffff">browser notifications when the</text>
+<text x="750.0" y="296" text-anchor="middle" class="bd" fill="#ffffff">page is hidden</text>
+<rect x="30" y="364" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="150.0" y="390" text-anchor="middle" class="bt" fill="#ffffff">ServerBackend</text>
+<text x="150.0" y="408" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[fetch + X-Key header]</text>
+<text x="150.0" y="428" text-anchor="middle" class="bd" fill="#ffffff">Reads state and candles, sends</text>
+<text x="150.0" y="444" text-anchor="middle" class="bd" fill="#ffffff">trades, settings and backtests</text>
+<text x="150.0" y="460" text-anchor="middle" class="bd" fill="#ffffff">to the Python app</text>
+<rect x="330" y="364" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="450.0" y="390" text-anchor="middle" class="bt" fill="#ffffff">LocalBackend</text>
+<text x="450.0" y="408" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[In-page timer]</text>
+<text x="450.0" y="428" text-anchor="middle" class="bd" fill="#ffffff">Plays demo or uploaded CSV</text>
+<text x="450.0" y="444" text-anchor="middle" class="bd" fill="#ffffff">candles through engine.js, no</text>
+<text x="450.0" y="460" text-anchor="middle" class="bd" fill="#ffffff">server needed</text>
+<rect x="630" y="364" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="750.0" y="390" text-anchor="middle" class="bt" fill="#ffffff">engine.js</text>
+<text x="750.0" y="408" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[JS port of the strategy]</text>
+<text x="750.0" y="428" text-anchor="middle" class="bd" fill="#ffffff">Indicators, patterns, sizing,</text>
+<text x="750.0" y="444" text-anchor="middle" class="bd" fill="#ffffff">Engine, backtest, demo data, CSV</text>
+<text x="750.0" y="460" text-anchor="middle" class="bd" fill="#ffffff">parsing. Tested to match Python.</text>
+<rect x="30" y="555" width="240" height="90" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="150.0" y="581" text-anchor="middle" class="bt" fill="#ffffff">Python app</text>
+<text x="150.0" y="599" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Container]</text>
+<text x="150.0" y="619" text-anchor="middle" class="bd" fill="#ffffff">/api/* on port 8000</text>
+<rect x="330" y="555" width="240" height="90" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="450.0" y="581" text-anchor="middle" class="bt" fill="#ffffff">localStorage</text>
+<text x="450.0" y="599" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Browser storage]</text>
+<text x="450.0" y="619" text-anchor="middle" class="bd" fill="#ffffff">Key, prefs, local portfolio, CSV</text>
+<polyline points="270,260 328,260" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="299" y="252" text-anchor="middle" class="al">on load</text>
+<polyline points="360,318 210,362" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="262" y="332" text-anchor="end" class="al">server mode</text>
+<polyline points="450,318 450,362" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="458" y="346" text-anchor="start" class="al">local mode</text>
+<polyline points="570,424 628,424" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="599" y="416" text-anchor="middle" class="al">runs</text>
+<polyline points="150,482 150,553" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="158" y="540" text-anchor="start" class="al">HTTP JSON</text>
+<polyline points="450,482 450,553" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="458" y="540" text-anchor="start" class="al">saves</text>
+<polyline points="570,260 628,260" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="599" y="252" text-anchor="middle" class="al">alerts</text></svg></div>
+  <figcaption>Inside index.html, app.js and engine.js. On a phone, swipe sideways or pinch to zoom.</figcaption></figure>
+  <details><summary>Read this view as a list</summary><ul class="els"><li><b>index.html + style.css</b> <span>HTML, CSS</span> RTL shell, tab bar, safe areas</li><li><b>manifest + icon.svg</b> <span>Web app manifest</span> Add to Home Screen</li><li><b>build_standalone.py</b> <span>Python tool</span> Builds the one-file page</li><li><b>app.js UI and charts</b> <span>Vanilla JS, Canvas 2D</span> Screens and charts</li><li><b>app.js backend picker</b> <span>fetch</span> Server mode or local mode</li><li><b>app.js alerts</b> <span>Web Audio, Notifications</span> Toast, beep, notifications</li><li><b>ServerBackend</b> <span>fetch + X-Key</span> Talks to /api/*</li><li><b>LocalBackend</b> <span>In-page timer</span> Runs engine.js on demo or CSV</li><li><b>engine.js</b> <span>JavaScript</span> Strategy port, tested to match Python</li></ul></details>
+</section>
+<section id="deployment">
+  <div class="head"><h2>Deployment (extra view)</h2><p>Where each piece runs today.</p></div>
+  <p class="ar" lang="ar" dir="rtl">عرض إضافي: البرنامج يعمل على جهازك، والآيفون يصل إليه عبر واي فاي البيت برابط فيه المفتاح. الكود على GitHub، والصفحة المستقلة على Claude. الوصول من خارج البيت يحتاج نفقًا مثل Tailscale وهو غير مفعّل.</p>
+  <figure><div class="scroll fig"><svg viewBox="0 0 900 600" role="img" aria-label="Deployment: the Python app runs on Hassan&#x27;s Mac or PC; the iPhone opens it over home Wi-Fi with an access key; Yahoo Finance and Telegram are reached over HTTPS; the code lives on GitHub and the standalone page on claude.ai." xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="1.2" opacity=".18"/></pattern></defs><rect x="10" y="14" width="440" height="330" rx="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="24" y="36" text-anchor="start" class="bl">Mac or Windows PC  [Device]</text>
+<rect x="30" y="52" width="400" height="150" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="230.0" y="78" text-anchor="middle" class="bt" fill="#ffffff">Python app</text>
+<text x="230.0" y="96" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[python3 run.py, port 8000]</text>
+<text x="230.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">Listens on 0.0.0.0 so the iPhone can reach it. The</text>
+<text x="230.0" y="132" text-anchor="middle" class="bd" fill="#ffffff">--local flag keeps it on this computer only.</text>
+<rect x="30" y="222" width="160" height="100" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="110.0" y="248" text-anchor="middle" class="bt" fill="#ffffff">Local files</text>
+<text x="110.0" y="266" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[JSON, CSV]</text>
+<text x="110.0" y="286" text-anchor="middle" class="bd" fill="#ffffff">config, state, CSV,</text>
+<text x="110.0" y="302" text-anchor="middle" class="bd" fill="#ffffff">reports</text>
+<rect x="205" y="222" width="225" height="100" rx="12" fill="#b07a00" stroke="#b07a00" stroke-width="1.5"/>
+<text x="317.5" y="248" text-anchor="middle" class="bt" fill="#ffffff">Launchers</text>
+<text x="317.5" y="266" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[.command and .bat]</text>
+<text x="317.5" y="286" text-anchor="middle" class="bd" fill="#ffffff">Double-click to start. The Mac</text>
+<text x="317.5" y="302" text-anchor="middle" class="bd" fill="#ffffff">one opens the browser.</text>
+<rect x="590" y="14" width="300" height="330" rx="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="604" y="36" text-anchor="start" class="bl">iPhone  [Device]</text>
+<rect x="610" y="52" width="260" height="150" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="740.0" y="78" text-anchor="middle" class="bt" fill="#ffffff">Web app in Safari</text>
+<text x="740.0" y="96" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Added to Home Screen]</text>
+<text x="740.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">Same files served by the Python</text>
+<text x="740.0" y="132" text-anchor="middle" class="bd" fill="#ffffff">app, opened at the LAN link with</text>
+<text x="740.0" y="148" text-anchor="middle" class="bd" fill="#ffffff">the key</text>
+<rect x="610" y="222" width="260" height="100" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="740.0" y="248" text-anchor="middle" class="bt" fill="#ffffff">Standalone page</text>
+<text x="740.0" y="266" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Artifact or HTML file]</text>
+<text x="740.0" y="286" text-anchor="middle" class="bd" fill="#ffffff">Demo or CSV, no computer needed</text>
+<polyline points="608,127 432,127" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="520" y="150" text-anchor="middle" class="al">LAN-IP:8000/?key=</text>
+<text x="520" y="165" text-anchor="middle" class="al">home Wi-Fi,</text>
+<text x="520" y="180" text-anchor="middle" class="al">plain HTTP</text>
+<rect x="10" y="390" width="880" height="190" rx="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="24" y="412" text-anchor="start" class="bl">Internet</text>
+<rect x="30" y="425" width="200" height="135" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="130.0" y="451" text-anchor="middle" class="bt" fill="#ffffff">Yahoo Finance</text>
+<text x="130.0" y="469" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[query1.finance.yahoo.com]</text>
+<text x="130.0" y="489" text-anchor="middle" class="bd" fill="#ffffff">Delayed candles</text>
+<rect x="250" y="425" width="200" height="135" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="250" y="425" width="200" height="135" rx="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="350.0" y="451" text-anchor="middle" class="bt" fill="#ffffff">Telegram</text>
+<text x="350.0" y="469" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[api.telegram.org, optional]</text>
+<text x="350.0" y="489" text-anchor="middle" class="bd" fill="#ffffff">Alerts to your Telegram</text>
+<text x="350.0" y="505" text-anchor="middle" class="bd" fill="#ffffff">app</text>
+<rect x="470" y="425" width="200" height="135" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="570.0" y="451" text-anchor="middle" class="bt" fill="#ffffff">GitHub</text>
+<text x="570.0" y="469" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Code hosting]</text>
+<text x="570.0" y="489" text-anchor="middle" class="bd" fill="#ffffff">Saudi-Ai-Trader repo: V4</text>
+<text x="570.0" y="505" text-anchor="middle" class="bd" fill="#ffffff">on main, backup-before-v4</text>
+<text x="570.0" y="521" text-anchor="middle" class="bd" fill="#ffffff">branch</text>
+<rect x="690" y="425" width="180" height="135" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="780.0" y="451" text-anchor="middle" class="bt" fill="#ffffff">claude.ai</text>
+<text x="780.0" y="469" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Artifact hosting]</text>
+<text x="780.0" y="489" text-anchor="middle" class="bd" fill="#ffffff">Hosts the standalone</text>
+<text x="780.0" y="505" text-anchor="middle" class="bd" fill="#ffffff">iPhone page</text>
+<polyline points="110,344 110,423" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="118" y="372" text-anchor="start" class="al">HTTPS</text>
+<polyline points="300,344 340,423" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="326" y="368" text-anchor="start" class="al">HTTPS</text>
+<polyline points="780,423 780,324" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="788" y="372" text-anchor="start" class="al">opens page</text>
+<polyline points="420,344 540,423" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)" stroke-dasharray="6 5"/>
+<text x="488" y="368" text-anchor="start" class="al">code (not runtime)</text></svg></div>
+  <figcaption>Where each piece runs today. On a phone, swipe sideways or pinch to zoom.</figcaption></figure>
+  <details><summary>Read this view as a list</summary><ul class="els"><li><b>Mac or Windows PC</b> <span>Device</span> Runs python3 run.py on port 8000</li><li><b>iPhone</b> <span>Device</span> Safari at the LAN link, or the standalone page</li><li><b>GitHub</b> <span>Code hosting</span> V4 on main, backup branch</li><li><b>claude.ai</b> <span>Artifact hosting</span> Standalone iPhone page</li></ul></details>
+</section>
+<section id="stack">
+  <div class="head"><h2>Every technology in use</h2><p>Grouped, from the code in saudi-ai-trader-v4/.</p></div>
+  <p class="ar" lang="ar" dir="rtl">قائمة كل التقنيات المستخدمة حتى الآن، والأخيرة لما لم يُبنَ أو غير مفعّل.</p>
+  <div class="tech"><div class="grp"><h3>Language and runtime</h3><ul class="chips"><li>Python 3.8+ (standard library only, no pip packages)</li><li>JavaScript in the browser (no framework)</li><li>HTML and CSS</li></ul></div><div class="grp"><h3>Python standard library</h3><ul class="chips"><li>http.server (ThreadingHTTPServer)</li><li>threading</li><li>urllib.request</li><li>json, csv</li><li>dataclasses</li><li>hmac, secrets</li><li>argparse</li><li>unittest</li></ul></div><div class="grp"><h3>Front end</h3><ul class="chips"><li>Canvas 2D charts</li><li>Web app manifest (Add to Home Screen)</li><li>localStorage</li><li>fetch</li><li>Web Audio beep</li><li>Notifications API</li><li>File input for CSV</li></ul></div><div class="grp"><h3>Market data</h3><ul class="chips"><li>Yahoo Finance chart API (unofficial, ~15 min delayed)</li><li>CSV files</li><li>Synthetic demo data (labelled)</li></ul></div><div class="grp"><h3>Alerts</h3><ul class="chips"><li>In-page toast and sound</li><li>Browser notifications</li><li>Telegram Bot API (optional)</li><li>Webhook (optional)</li></ul></div><div class="grp"><h3>Quality and build</h3><ul class="chips"><li>unittest suite (python3 run.py --test)</li><li>Node.js parity check (optional)</li><li>build_standalone.py</li></ul></div><div class="grp"><h3>Hosting and running</h3><ul class="chips"><li>Mac or Windows PC on home Wi-Fi</li><li>GitHub repo (V4 on main)</li><li>Claude artifact (standalone page)</li><li>Launchers: .command and .bat</li></ul></div><div class="grp"><h3>Not built or off</h3><ul class="chips"><li>Argaam API (needs a paid key)</li><li>Saudi Exchange licensed feed</li><li>Tailscale tunnel for outside home</li><li>Real broker orders (never)</li></ul></div></div>
+</section>
+<section id="source">
+  <div class="head"><h2>Mermaid C4 source</h2><p>Paste into any Mermaid editor to edit the first two views.</p></div>
+  <button class="copy" id="copyBtn" type="button">Copy source</button> <span class="note" id="copyNote" aria-live="polite"></span>
+  <pre id="src"><code>C4Context
+  title Saudi AI Trader V4 - System context
+  Person(hassan, &quot;Hassan&quot;, &quot;Paper-trades Saudi stocks on iPhone or Mac&quot;)
+  System(sat, &quot;Saudi AI Trader V4&quot;, &quot;Paper trading only: candle strategy, 1,000 SAR portfolio, alerts, backtest&quot;)
+  System_Ext(yahoo, &quot;Yahoo Finance&quot;, &quot;Unofficial chart API, ~15 min delayed&quot;)
+  System_Ext(tg, &quot;Telegram Bot API&quot;, &quot;Optional, off by default&quot;)
+  System_Ext(wh, &quot;Webhook endpoint&quot;, &quot;Optional, off by default&quot;)
+  System_Ext(csv, &quot;CSV candle files&quot;, &quot;Data you supply&quot;)
+  Rel(hassan, sat, &quot;Uses&quot;, &quot;Wi-Fi + access key&quot;)
+  Rel(sat, yahoo, &quot;Fetches candles&quot;, &quot;HTTPS, every 60 s&quot;)
+  Rel(sat, tg, &quot;Sends alerts&quot;, &quot;HTTPS&quot;)
+  Rel(sat, wh, &quot;POSTs alert JSON&quot;, &quot;HTTPS&quot;)
+  Rel(sat, csv, &quot;Reads candles&quot;)
+
+C4Container
+  title Saudi AI Trader V4 - Containers
+  Person(hassan, &quot;Hassan&quot;)
+  System_Boundary(b, &quot;Saudi AI Trader V4&quot;) {
+    Container(web, &quot;Web app&quot;, &quot;HTML, CSS, vanilla JS&quot;, &quot;Arabic RTL UI, canvas charts, PWA&quot;)
+    Container(sa, &quot;Standalone page&quot;, &quot;Single HTML file&quot;, &quot;Demo or CSV, no server&quot;)
+    ContainerDb(ls, &quot;localStorage&quot;, &quot;Browser storage&quot;)
+    Container(py, &quot;Python app&quot;, &quot;Python 3.8+ stdlib&quot;, &quot;http.server :8000, JSON API, live loop, backtest, alerts&quot;)
+    ContainerDb(files, &quot;Local files&quot;, &quot;JSON, CSV&quot;, &quot;config, paper state, CSV, reports&quot;)
+  }
+  System_Ext(yahoo, &quot;Yahoo Finance&quot;)
+  System_Ext(tg, &quot;Telegram Bot API&quot;)
+  System_Ext(wh, &quot;Webhook endpoint&quot;)
+  Rel(hassan, web, &quot;Opens LAN link ?key=&quot;)
+  Rel(hassan, sa, &quot;Opens file or artifact&quot;)
+  Rel(web, py, &quot;Calls /api/*&quot;, &quot;HTTP JSON, X-Key&quot;)
+  Rel(web, ls, &quot;Saves&quot;)
+  Rel(sa, ls, &quot;Saves&quot;)
+  Rel(py, files, &quot;Reads and writes&quot;)
+  Rel(py, yahoo, &quot;Fetches candles&quot;, &quot;HTTPS&quot;)
+  Rel(py, tg, &quot;sendMessage&quot;, &quot;HTTPS&quot;)
+  Rel(py, wh, &quot;POST JSON&quot;, &quot;HTTPS&quot;)</code></pre>
+</section>
+<p class="note">Drawn on 19 Dec 2026 from the V4 files (run.py, trader/, web/, tools/, tests/, config.example.json). Optional pieces are marked; nothing was changed in the code.</p>
+</main>
+<script>
+{
+  const b = document.getElementById("copyBtn"), n = document.getElementById("copyNote");
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("src").textContent); n.textContent = "Copied"; }
+    catch (e) { n.textContent = "Copy is blocked here. Select the text below instead."; }
+  });
+}
+</script>
+</body></html>

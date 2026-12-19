@@ -1,0 +1,60 @@
+<svg viewBox="0 0 900 590" role="img" aria-label="System context: Hassan uses Saudi AI Trader V4, which reads candles from Yahoo Finance or CSV files and can send alerts to Telegram or a webhook." xmlns="http://www.w3.org/2000/svg"><style>.bt{font:800 15px Figtree,sans-serif}.bk{font:600 12px Figtree,sans-serif}.bd{font:400 12.5px Figtree,sans-serif}.al{font:600 12px Figtree,sans-serif}.bl{font:800 14px Figtree,sans-serif}.bb{font:800 11px Figtree,sans-serif}</style><rect width="100%" height="100%" fill="#fff"/><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111418"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#111418" stroke-width="1.2" opacity=".18"/></pattern></defs><circle cx="450.0" cy="26" r="16" fill="#111418" stroke="#111418" stroke-width="1.5"/>
+<rect x="345" y="36" width="210" height="110" rx="18" fill="#111418" stroke="#111418" stroke-width="1.5"/>
+<text x="450.0" y="60" text-anchor="middle" class="bt" fill="#fff">Hassan</text>
+<text x="450.0" y="76" text-anchor="middle" class="bk" fill="#fff" opacity=".85">[Person]</text>
+<text x="450.0" y="94" text-anchor="middle" class="bd" fill="#fff">Paper-trades Saudi stocks</text>
+<text x="450.0" y="110" text-anchor="middle" class="bd" fill="#fff">from iPhone Safari or a Mac</text>
+<text x="450.0" y="126" text-anchor="middle" class="bd" fill="#fff">browser</text>
+<rect x="320" y="230" width="260" height="150" rx="12" fill="#0a5cff" stroke="#0a5cff" stroke-width="1.5"/>
+<text x="450.0" y="256" text-anchor="middle" class="bt" fill="#ffffff">Saudi AI Trader V4</text>
+<text x="450.0" y="274" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Software system]</text>
+<text x="450.0" y="294" text-anchor="middle" class="bd" fill="#ffffff">Paper trading only. Candle strategy</text>
+<text x="450.0" y="310" text-anchor="middle" class="bd" fill="#ffffff">on 5/15/30-min bars, 1,000 SAR</text>
+<text x="450.0" y="326" text-anchor="middle" class="bd" fill="#ffffff">practice portfolio, alerts and</text>
+<text x="450.0" y="342" text-anchor="middle" class="bd" fill="#ffffff">backtest. Sends no real orders.</text>
+<rect x="20" y="245" width="180" height="110" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="110.0" y="271" text-anchor="middle" class="bt" fill="#ffffff">Yahoo Finance</text>
+<text x="110.0" y="289" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External, unofficial API]</text>
+<text x="110.0" y="309" text-anchor="middle" class="bd" fill="#ffffff">Real Saudi candles</text>
+<text x="110.0" y="325" text-anchor="middle" class="bd" fill="#ffffff">(.SR), about 15 min</text>
+<text x="110.0" y="341" text-anchor="middle" class="bd" fill="#ffffff">delayed, no key</text>
+<rect x="670" y="185" width="210" height="110" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="670" y="185" width="210" height="110" rx="12" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="775.0" y="211" text-anchor="middle" class="bt" fill="#ffffff">Telegram Bot API</text>
+<text x="775.0" y="229" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External, optional]</text>
+<text x="775.0" y="249" text-anchor="middle" class="bd" fill="#ffffff">Your own bot; off until you</text>
+<text x="775.0" y="265" text-anchor="middle" class="bd" fill="#ffffff">add token and chat ID</text>
+<rect x="768.4" y="175" width="103.60000000000001" height="20" rx="10" class="badge" fill="#ffb400"/>
+<text x="820.2" y="189" text-anchor="middle" class="bb" fill="#111418">off by default</text>
+<rect x="670" y="320" width="210" height="110" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="670" y="320" width="210" height="110" rx="12" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="775.0" y="346" text-anchor="middle" class="bt" fill="#ffffff">Webhook endpoint</text>
+<text x="775.0" y="364" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External, optional]</text>
+<text x="775.0" y="384" text-anchor="middle" class="bd" fill="#ffffff">Any URL that accepts JSON;</text>
+<text x="775.0" y="400" text-anchor="middle" class="bd" fill="#ffffff">off by default</text>
+<rect x="768.4" y="310" width="103.60000000000001" height="20" rx="10" class="badge" fill="#ffb400"/>
+<text x="820.2" y="324" text-anchor="middle" class="bb" fill="#111418">off by default</text>
+<rect x="345" y="470" width="210" height="100" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="450.0" y="496" text-anchor="middle" class="bt" fill="#ffffff">CSV candle files</text>
+<text x="450.0" y="514" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Data you supply]</text>
+<text x="450.0" y="534" text-anchor="middle" class="bd" fill="#ffffff">datetime, open, high, low,</text>
+<text x="450.0" y="550" text-anchor="middle" class="bd" fill="#ffffff">close, volume (Riyadh time)</text>
+<rect x="15" y="455" width="265" height="115" rx="12" fill="url(#hatch)" stroke="#111418" stroke-width="1.6" stroke-dasharray="7 5" opacity=".85"/>
+<text x="147.5" y="481" text-anchor="middle" class="bt" fill="#111418">Argaam / Saudi Exchange feed</text>
+<text x="147.5" y="499" text-anchor="middle" class="bk" fill="#111418" opacity=".85">[Not built]</text>
+<text x="147.5" y="519" text-anchor="middle" class="bd" fill="#111418">Licensed real-time sources, need a</text>
+<text x="147.5" y="535" text-anchor="middle" class="bd" fill="#111418">paid key. Named in the README only.</text>
+<rect x="200.4" y="445" width="71.6" height="20" rx="10" class="badge" fill="#ffb400"/>
+<text x="236.2" y="459" text-anchor="middle" class="bb" fill="#111418">not built</text>
+<polyline points="450,146 450,228" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="460" y="182" text-anchor="start" class="al">Uses on iPhone or Mac</text>
+<text x="460" y="197" text-anchor="start" class="al">(home Wi-Fi + access key)</text>
+<polyline points="320,300 202,300" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="260" y="276" text-anchor="middle" class="al">Fetches candles</text>
+<text x="260" y="291" text-anchor="middle" class="al">HTTPS, every 60 s</text>
+<polyline points="580,240 668,240" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="624" y="230" text-anchor="middle" class="al">Sends alerts</text>
+<polyline points="580,370 668,370" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="624" y="360" text-anchor="middle" class="al">POSTs JSON</text>
+<polyline points="450,380 450,468" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="460" y="428" text-anchor="start" class="al">Reads candles</text></svg>

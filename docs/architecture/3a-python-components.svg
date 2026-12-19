@@ -1,0 +1,91 @@
+<svg viewBox="0 0 900 665" role="img" aria-label="Components of the Python app: run.py starts server.py, which drives the LiveRunner; the LiveRunner fetches bars through data.py, feeds each closed candle to the strategy Engine and pushes events to the AlertHub, which calls Telegram and a webhook." xmlns="http://www.w3.org/2000/svg"><style>.bt{font:800 15px Figtree,sans-serif}.bk{font:600 12px Figtree,sans-serif}.bd{font:400 12.5px Figtree,sans-serif}.al{font:600 12px Figtree,sans-serif}.bl{font:800 14px Figtree,sans-serif}.bb{font:800 11px Figtree,sans-serif}</style><rect width="100%" height="100%" fill="#fff"/><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111418"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#111418" stroke-width="1.2" opacity=".18"/></pattern></defs><rect x="10" y="14" width="880" height="500" rx="16" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="876" y="506" text-anchor="end" class="bl">Python app  [Container]</text>
+<rect x="30" y="36" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="150.0" y="62" text-anchor="middle" class="bt" fill="#ffffff">server.py</text>
+<text x="150.0" y="80" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[http.server, ThreadingHTTPServer]</text>
+<text x="150.0" y="100" text-anchor="middle" class="bd" fill="#ffffff">Serves web/ files and 7 JSON</text>
+<text x="150.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">routes. Checks the key with</text>
+<text x="150.0" y="132" text-anchor="middle" class="bd" fill="#ffffff">hmac. Masks secrets.</text>
+<rect x="330" y="36" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="450.0" y="62" text-anchor="middle" class="bt" fill="#ffffff">run.py</text>
+<text x="450.0" y="80" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[argparse entry point]</text>
+<text x="450.0" y="100" text-anchor="middle" class="bd" fill="#ffffff">Starts the server, or runs</text>
+<text x="450.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">--backtest / --test. Makes</text>
+<text x="450.0" y="132" text-anchor="middle" class="bd" fill="#ffffff">config.json and a random key.</text>
+<rect x="630" y="36" width="240" height="118" rx="12" fill="#b07a00" stroke="#b07a00" stroke-width="1.5"/>
+<text x="750.0" y="62" text-anchor="middle" class="bt" fill="#ffffff">tests/test_core.py</text>
+<text x="750.0" y="80" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[unittest (+ Node.js, optional)]</text>
+<text x="750.0" y="100" text-anchor="middle" class="bd" fill="#ffffff">Indicators, patterns, sizing,</text>
+<text x="750.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">stops, no look-ahead, data,</text>
+<text x="750.0" y="132" text-anchor="middle" class="bd" fill="#ffffff">alerts, JS parity</text>
+<rect x="30" y="200" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="150.0" y="226" text-anchor="middle" class="bt" fill="#ffffff">live.py · LiveRunner</text>
+<text x="150.0" y="244" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[threading]</text>
+<text x="150.0" y="264" text-anchor="middle" class="bd" fill="#ffffff">Background loop: polls every 60</text>
+<text x="150.0" y="280" text-anchor="middle" class="bd" fill="#ffffff">s (demo 3 s), knows market</text>
+<text x="150.0" y="296" text-anchor="middle" class="bd" fill="#ffffff">hours, saves paper_state.json</text>
+<rect x="330" y="200" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="450.0" y="226" text-anchor="middle" class="bt" fill="#ffffff">strategy.py · Engine</text>
+<text x="450.0" y="244" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[dataclasses]</text>
+<text x="450.0" y="264" text-anchor="middle" class="bd" fill="#ffffff">Entry rules, 1% risk sizing, 5%</text>
+<text x="450.0" y="280" text-anchor="middle" class="bd" fill="#ffffff">stop, 1.5% target, 30-min max</text>
+<text x="450.0" y="296" text-anchor="middle" class="bd" fill="#ffffff">hold, fees and slippage</text>
+<rect x="630" y="200" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="750.0" y="226" text-anchor="middle" class="bt" fill="#ffffff">backtest.py</text>
+<text x="750.0" y="244" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Pure Python]</text>
+<text x="750.0" y="264" text-anchor="middle" class="bd" fill="#ffffff">Replays candles through the</text>
+<text x="750.0" y="280" text-anchor="middle" class="bd" fill="#ffffff">Engine. Return, win rate,</text>
+<text x="750.0" y="296" text-anchor="middle" class="bd" fill="#ffffff">drawdown, vs buy-and-hold.</text>
+<rect x="30" y="364" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="150.0" y="390" text-anchor="middle" class="bt" fill="#ffffff">data.py</text>
+<text x="150.0" y="408" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[urllib, csv]</text>
+<text x="150.0" y="428" text-anchor="middle" class="bd" fill="#ffffff">YahooSource, CSVSource,</text>
+<text x="150.0" y="444" text-anchor="middle" class="bd" fill="#ffffff">DemoSource. Resamples 1-min bars</text>
+<text x="150.0" y="460" text-anchor="middle" class="bd" fill="#ffffff">to 5/15/30. models.py: Bar.</text>
+<rect x="330" y="364" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="450.0" y="390" text-anchor="middle" class="bt" fill="#ffffff">alerts.py · AlertHub</text>
+<text x="450.0" y="408" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[threading, urllib]</text>
+<text x="450.0" y="428" text-anchor="middle" class="bd" fill="#ffffff">Keeps the last 300 alerts. Sends</text>
+<text x="450.0" y="444" text-anchor="middle" class="bd" fill="#ffffff">Telegram and webhook from a side</text>
+<text x="450.0" y="460" text-anchor="middle" class="bd" fill="#ffffff">thread.</text>
+<rect x="630" y="364" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="750.0" y="390" text-anchor="middle" class="bt" fill="#ffffff">indicators.py + candles.py</text>
+<text x="750.0" y="408" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Pure Python]</text>
+<text x="750.0" y="428" text-anchor="middle" class="bd" fill="#ffffff">EMA, SMA, RSI(14), session VWAP.</text>
+<text x="750.0" y="444" text-anchor="middle" class="bd" fill="#ffffff">Engulfing, hammer, piercing,</text>
+<text x="750.0" y="460" text-anchor="middle" class="bd" fill="#ffffff">morning star, shooting star.</text>
+<rect x="30" y="555" width="240" height="90" rx="12" fill="#6b7280" stroke="#6b7280" stroke-width="1.5"/>
+<text x="150.0" y="581" text-anchor="middle" class="bt" fill="#ffffff">Yahoo Finance</text>
+<text x="150.0" y="599" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[External API]</text>
+<text x="150.0" y="619" text-anchor="middle" class="bd" fill="#ffffff">Chart endpoint, .SR symbols</text>
+<rect x="330" y="555" width="230" height="90" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="330" y="555" width="230" height="90" rx="12" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="445.0" y="581" text-anchor="middle" class="bt" fill="#ffffff">Telegram Bot API</text>
+<text x="445.0" y="599" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Optional]</text>
+<text x="445.0" y="619" text-anchor="middle" class="bd" fill="#ffffff">sendMessage</text>
+<rect x="620" y="555" width="250" height="90" rx="12" fill="#6b7280" fill-opacity=".9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="620" y="555" width="250" height="90" rx="12" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="745.0" y="581" text-anchor="middle" class="bt" fill="#ffffff">Webhook endpoint</text>
+<text x="745.0" y="599" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Optional]</text>
+<text x="745.0" y="619" text-anchor="middle" class="bd" fill="#ffffff">POST JSON</text>
+<polyline points="330,95 272,95" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="301" y="87" text-anchor="middle" class="al">starts</text>
+<polyline points="520,154 700,198" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="630" y="166" text-anchor="start" class="al">--backtest</text>
+<polyline points="150,154 150,198" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="158" y="182" text-anchor="start" class="al">start, stop, poll</text>
+<polyline points="270,260 328,260" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="299" y="252" text-anchor="middle" class="al">each bar</text>
+<polyline points="630,260 572,260" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="601" y="252" text-anchor="middle" class="al">replays</text>
+<polyline points="150,318 150,362" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="158" y="346" text-anchor="start" class="al">fetch bars</text>
+<polyline points="250,318 370,362" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="318" y="336" text-anchor="start" class="al">pushes events</text>
+<polyline points="520,318 690,362" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="618" y="333" text-anchor="start" class="al">uses</text>
+<polyline points="150,482 150,553" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="158" y="540" text-anchor="start" class="al">HTTPS</text>
+<polyline points="420,482 420,553" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="428" y="540" text-anchor="start" class="al">HTTPS</text>
+<polyline points="540,482 690,553" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="600" y="540" text-anchor="end" class="al">HTTPS</text></svg>

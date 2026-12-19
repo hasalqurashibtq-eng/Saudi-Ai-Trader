@@ -1,0 +1,75 @@
+<svg viewBox="0 0 900 665" role="img" aria-label="Components of the web app: app.js picks ServerBackend when the Python API answers, or LocalBackend, which runs engine.js in the page and saves to localStorage." xmlns="http://www.w3.org/2000/svg"><style>.bt{font:800 15px Figtree,sans-serif}.bk{font:600 12px Figtree,sans-serif}.bd{font:400 12.5px Figtree,sans-serif}.al{font:600 12px Figtree,sans-serif}.bl{font:800 14px Figtree,sans-serif}.bb{font:800 11px Figtree,sans-serif}</style><rect width="100%" height="100%" fill="#fff"/><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111418"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#111418" stroke-width="1.2" opacity=".18"/></pattern></defs><rect x="10" y="14" width="880" height="500" rx="16" fill="none" stroke="#111418" stroke-width="1.6" stroke-dasharray="10 6" opacity=".7"/><text x="876" y="506" text-anchor="end" class="bl">Web app  [Container]</text>
+<rect x="30" y="36" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="150.0" y="62" text-anchor="middle" class="bt" fill="#ffffff">index.html + style.css</text>
+<text x="150.0" y="80" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[HTML, CSS]</text>
+<text x="150.0" y="100" text-anchor="middle" class="bd" fill="#ffffff">RTL Arabic shell, bottom tab</text>
+<text x="150.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">bar, safe areas for iPhone</text>
+<rect x="330" y="36" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="450.0" y="62" text-anchor="middle" class="bt" fill="#ffffff">manifest + icon.svg</text>
+<text x="450.0" y="80" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Web app manifest]</text>
+<text x="450.0" y="100" text-anchor="middle" class="bd" fill="#ffffff">Add to Home Screen, opens full</text>
+<text x="450.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">screen like an app</text>
+<rect x="630" y="36" width="240" height="118" rx="12" fill="#b07a00" stroke="#b07a00" stroke-width="1.5"/>
+<text x="750.0" y="62" text-anchor="middle" class="bt" fill="#ffffff">build_standalone.py</text>
+<text x="750.0" y="80" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Python build tool]</text>
+<text x="750.0" y="100" text-anchor="middle" class="bd" fill="#ffffff">Inlines CSS and JS into one</text>
+<text x="750.0" y="116" text-anchor="middle" class="bd" fill="#ffffff">dist/ HTML file for the</text>
+<text x="750.0" y="132" text-anchor="middle" class="bd" fill="#ffffff">standalone page</text>
+<rect x="30" y="200" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="150.0" y="226" text-anchor="middle" class="bt" fill="#ffffff">app.js · UI and charts</text>
+<text x="150.0" y="244" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Vanilla JS, Canvas 2D]</text>
+<text x="150.0" y="264" text-anchor="middle" class="bd" fill="#ffffff">Tabs, quotes, positions,</text>
+<text x="150.0" y="280" text-anchor="middle" class="bd" fill="#ffffff">settings, CSV upload. Candle and</text>
+<text x="150.0" y="296" text-anchor="middle" class="bd" fill="#ffffff">equity charts drawn on canvas.</text>
+<rect x="330" y="200" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="450.0" y="226" text-anchor="middle" class="bt" fill="#ffffff">app.js · backend picker</text>
+<text x="450.0" y="244" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[fetch]</text>
+<text x="450.0" y="264" text-anchor="middle" class="bd" fill="#ffffff">Uses the server if /api answers</text>
+<text x="450.0" y="280" text-anchor="middle" class="bd" fill="#ffffff">with the key, otherwise switches</text>
+<text x="450.0" y="296" text-anchor="middle" class="bd" fill="#ffffff">to local mode</text>
+<rect x="630" y="200" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="750.0" y="226" text-anchor="middle" class="bt" fill="#ffffff">app.js · alerts</text>
+<text x="750.0" y="244" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Web Audio, Notifications API]</text>
+<text x="750.0" y="264" text-anchor="middle" class="bd" fill="#ffffff">Toasts and a beep in the page,</text>
+<text x="750.0" y="280" text-anchor="middle" class="bd" fill="#ffffff">browser notifications when the</text>
+<text x="750.0" y="296" text-anchor="middle" class="bd" fill="#ffffff">page is hidden</text>
+<rect x="30" y="364" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="150.0" y="390" text-anchor="middle" class="bt" fill="#ffffff">ServerBackend</text>
+<text x="150.0" y="408" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[fetch + X-Key header]</text>
+<text x="150.0" y="428" text-anchor="middle" class="bd" fill="#ffffff">Reads state and candles, sends</text>
+<text x="150.0" y="444" text-anchor="middle" class="bd" fill="#ffffff">trades, settings and backtests</text>
+<text x="150.0" y="460" text-anchor="middle" class="bd" fill="#ffffff">to the Python app</text>
+<rect x="330" y="364" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="450.0" y="390" text-anchor="middle" class="bt" fill="#ffffff">LocalBackend</text>
+<text x="450.0" y="408" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[In-page timer]</text>
+<text x="450.0" y="428" text-anchor="middle" class="bd" fill="#ffffff">Plays demo or uploaded CSV</text>
+<text x="450.0" y="444" text-anchor="middle" class="bd" fill="#ffffff">candles through engine.js, no</text>
+<text x="450.0" y="460" text-anchor="middle" class="bd" fill="#ffffff">server needed</text>
+<rect x="630" y="364" width="240" height="118" rx="12" fill="#5b8ef0" stroke="#5b8ef0" stroke-width="1.5"/>
+<text x="750.0" y="390" text-anchor="middle" class="bt" fill="#ffffff">engine.js</text>
+<text x="750.0" y="408" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[JS port of the strategy]</text>
+<text x="750.0" y="428" text-anchor="middle" class="bd" fill="#ffffff">Indicators, patterns, sizing,</text>
+<text x="750.0" y="444" text-anchor="middle" class="bd" fill="#ffffff">Engine, backtest, demo data, CSV</text>
+<text x="750.0" y="460" text-anchor="middle" class="bd" fill="#ffffff">parsing. Tested to match Python.</text>
+<rect x="30" y="555" width="240" height="90" rx="12" fill="#2f6fe8" stroke="#2f6fe8" stroke-width="1.5"/>
+<text x="150.0" y="581" text-anchor="middle" class="bt" fill="#ffffff">Python app</text>
+<text x="150.0" y="599" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Container]</text>
+<text x="150.0" y="619" text-anchor="middle" class="bd" fill="#ffffff">/api/* on port 8000</text>
+<rect x="330" y="555" width="240" height="90" rx="12" fill="#0d8a55" stroke="#0d8a55" stroke-width="1.5"/>
+<text x="450.0" y="581" text-anchor="middle" class="bt" fill="#ffffff">localStorage</text>
+<text x="450.0" y="599" text-anchor="middle" class="bk" fill="#ffffff" opacity=".85">[Browser storage]</text>
+<text x="450.0" y="619" text-anchor="middle" class="bd" fill="#ffffff">Key, prefs, local portfolio, CSV</text>
+<polyline points="270,260 328,260" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="299" y="252" text-anchor="middle" class="al">on load</text>
+<polyline points="360,318 210,362" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="262" y="332" text-anchor="end" class="al">server mode</text>
+<polyline points="450,318 450,362" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="458" y="346" text-anchor="start" class="al">local mode</text>
+<polyline points="570,424 628,424" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="599" y="416" text-anchor="middle" class="al">runs</text>
+<polyline points="150,482 150,553" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="158" y="540" text-anchor="start" class="al">HTTP JSON</text>
+<polyline points="450,482 450,553" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="458" y="540" text-anchor="start" class="al">saves</text>
+<polyline points="570,260 628,260" fill="none" stroke="#111418" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="599" y="252" text-anchor="middle" class="al">alerts</text></svg>

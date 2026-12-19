@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كيف يعمل المتداول السعودي الذكي</title>
+<meta name="claude:search" content="A plain Arabic explainer of how a paper-trading app for Saudi stocks works, drawn as a simple flow: market prices, the computer that analyses candles and keeps a practice portfolio, and the phone that shows results and alerts. Big friendly cards with simple icons and numbered steps, no technical terms. Simplified architecture diagram, how it works page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f6);--mut:light-dark(#4b5563,#a3acba);--line:light-dark(#e3e7ee,#262c36);--panel:light-dark(#f4f6fa,#161b23);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:0 16px 64px}
+header{border-bottom:10px solid var(--blue);position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-20px;height:10px;background:linear-gradient(270deg,var(--red) 0 25%,var(--amber) 25% 50%,var(--green) 50% 75%,var(--ink) 75%)}
+.hero{max-width:1000px;margin:0 auto;padding:32px 16px 36px}
+h1{font-weight:700;font-size:clamp(32px,6vw,50px);line-height:1.2;margin:0 0 12px}
+.lede{font-size:19px;margin:0;color:var(--mut);max-width:60ch}
+.safe{display:inline-block;margin-top:16px;background:var(--green);color:#fff;border-radius:999px;padding:6px 16px;font-weight:600}
+h2{font-size:clamp(24px,4vw,32px);margin:48px 0 6px;line-height:1.3}
+.sub{margin:0 0 18px;color:var(--mut)}
+/* main picture */
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr) 70px minmax(0,1fr);align-items:stretch;margin-top:44px}
+.step{border-radius:22px;padding:22px 18px;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.step svg{width:84px;height:84px;margin-bottom:4px}
+.step h3{margin:0;font-size:24px;line-height:1.3}
+.step p{margin:0;font-size:16px;opacity:.95}
+.step .tag{margin-top:auto;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+.s1{background:#6b7280}.s2{background:var(--blue)}.s3{background:#111418;box-shadow:0 0 0 2px var(--ink)}
+.arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink);font-size:14px;font-weight:600;text-align:center;line-height:1.4}
+.arrow svg{width:56px;height:24px}
+.under{display:grid;grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr) 70px minmax(0,1fr);margin-top:12px}
+.under div{grid-column:3;text-align:center;font-size:15px;color:var(--mut);border:2px dashed var(--line);border-radius:14px;padding:10px}
+@media(max-width:760px){
+ .flow,.under{grid-template-columns:minmax(0,1fr)}
+ .arrow{padding:8px 0}.arrow svg{transform:rotate(-90deg)}
+ .under div{grid-column:1}
+ .step{padding:18px}
+}
+/* steps */
+.day{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:d}
+.day li{counter-increment:d;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;background:var(--panel);border-radius:16px;padding:12px 16px}
+.day li::before{content:counter(d);width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:20px;display:grid;place-items:center}
+.day b{display:block;font-size:18px}
+.day span{color:var(--mut);font-size:16px}
+/* two ways */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{border-radius:18px;padding:20px;border:2px solid var(--line)}
+.card h3{margin:0 0 6px;font-size:21px}
+.card ul{margin:8px 0 0;padding-inline-start:20px}
+.card.full{border-color:var(--blue)}.card.phone{border-color:var(--amber)}
+.pill{display:inline-block;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600;color:#fff}
+.full .pill{background:var(--blue)}.phone .pill{background:#b07a00}
+/* not yet */
+.notyet{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.notyet li{border:2px dashed var(--line);border-radius:14px;padding:12px 16px}
+.notyet b{font-size:18px}
+.foot{margin-top:40px;font-size:15px;color:var(--mut);border-top:1px solid var(--line);padding-top:16px}
+.foot a{color:var(--blue);font-weight:600}
+</style></head><body>
+<header><div class="hero">
+  <h1>كيف يعمل المتداول السعودي الذكي؟</h1>
+  <p class="lede">صورة مبسطة لبرنامجك بدون مصطلحات تقنية. ثلاث محطات فقط: الأسعار تدخل، والجهاز يفكّر، وجوالك يعرض لك النتيجة.</p>
+  <span class="safe">تداول تدريبي فقط، لا يستخدم فلوسًا حقيقية</span>
+</div></header>
+<main>
+
+<section aria-label="الصورة الكاملة">
+  <div class="flow">
+    <div class="step s1">
+      <svg viewBox="0 0 84 84" aria-hidden="true"><g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"><line x1="20" y1="14" x2="20" y2="70"/><line x1="42" y1="8" x2="42" y2="60"/><line x1="64" y1="22" x2="64" y2="76"/></g><rect x="13" y="26" width="14" height="30" rx="3" fill="#ff8a80"/><rect x="35" y="18" width="14" height="30" rx="3" fill="#7ee0a8"/><rect x="57" y="32" width="14" height="32" rx="3" fill="#7ee0a8"/></svg>
+      <h3>١. أسعار السوق</h3>
+      <p>أسعار الأسهم السعودية تأتي من موقع مجاني (ياهو فاينانس)</p>
+      <span class="tag">متأخرة نحو ربع ساعة</span>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 56 24" aria-hidden="true"><path d="M54 12H6M14 3L4 12l10 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>كل دقيقة</div>
+    <div class="step s2">
+      <svg viewBox="0 0 84 84" aria-hidden="true"><rect x="12" y="14" width="60" height="40" rx="5" fill="none" stroke="#fff" stroke-width="3"/><path d="M4 62h76l-6 8H10z" fill="#fff"/><polyline points="20,44 32,34 42,40 54,26 64,30" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>٢. جهازك (الماك)</h3>
+      <p>هنا «العقل»: يقرأ الشموع، ويقرر متى يشتري ومتى يبيع على الورق، ويحسب أرباح محفظتك التدريبية</p>
+      <span class="tag">محفظة تدريبية ١٠٠٠ ريال</span>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 56 24" aria-hidden="true"><path d="M54 12H6M14 3L4 12l10 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>عبر واي فاي البيت</div>
+    <div class="step s3">
+      <svg viewBox="0 0 84 84" aria-hidden="true"><rect x="24" y="6" width="36" height="72" rx="8" fill="none" stroke="#fff" stroke-width="3"/><line x1="36" y1="70" x2="48" y2="70" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M42 22c-6 0-9 4-9 9v7l-3 4h24l-3-4v-7c0-5-3-9-9-9z" fill="#ffd36b"/><circle cx="42" cy="47" r="3" fill="#ffd36b"/></svg>
+      <h3>٣. جوالك</h3>
+      <p>تشوف الأسعار والصفقات والنتائج، وتصلك التنبيهات بصوت وإشعار</p>
+      <span class="tag">وتيليجرام إن فعّلته</span>
+    </div>
+  </div>
+  <div class="under"><div>كل شيء محفوظ داخل جهازك: الإعدادات والمحفظة والنتائج. ولا يدخل أحد غيرك لأن الرابط فيه مفتاح خاص بك.</div></div>
+</section>
+
+<section>
+  <h2>ماذا يفعل البرنامج خلال يوم التداول؟</h2>
+  <p class="sub">نفس الخطوات تتكرر طوال الجلسة، من ١٠ الصبح إلى ٣ العصر.</p>
+  <ol class="day">
+    <li><div><b>يجلب الأسعار</b><span>كل دقيقة يأخذ آخر أسعار الأسهم التي اخترتها.</span></div></li>
+    <li><div><b>يقرأ الشموع</b><span>يبحث عن شكل شمعة يدل على صعود، مع اتجاه صاعد وحجم تداول جيد.</span></div></li>
+    <li><div><b>يدخل صفقة تدريبية</b><span>يشتري على الورق بمبلغ صغير بحيث لا تزيد الخسارة عن ١٪ من المحفظة.</span></div></li>
+    <li><div><b>يحمي نفسه</b><span>إذا نزل السهم ٥٪ يبيع فورًا، وإذا ربح ١٫٥٪ يأخذ الربح.</span></div></li>
+    <li><div><b>يخرج قبل نهاية اليوم</b><span>لا يترك صفقات مفتوحة لليوم التالي.</span></div></li>
+    <li><div><b>يبلغك</b><span>يرسل لك تنبيهًا بكل إشارة ودخول وخروج.</span></div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>طريقتان لفتح البرنامج</h2>
+  <p class="sub">اختر حسب وضعك.</p>
+  <div class="two">
+    <div class="card full"><span class="pill">الطريقة الكاملة</span><h3>الماك شغّال وجوالك يتصل به</h3>
+      <ul><li>أسعار حقيقية (متأخرة نحو ربع ساعة)</li><li>يعمل ويراقب حتى وجوالك مقفل</li><li>يحتاج الماك والجوال على نفس الواي فاي</li></ul></div>
+    <div class="card phone"><span class="pill">طريقة الجوال وحده</span><h3>صفحة واحدة تفتحها من أي مكان</h3>
+      <ul><li>بدون ماك</li><li>تعمل على أسعار تجريبية، أو على ملف أسعار تضيفه أنت</li><li>مناسبة للتجربة والتعلّم</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>ما ليس موجودًا بعد</h2>
+  <p class="sub">حتى تعرف حدود البرنامج الحالية.</p>
+  <ul class="notyet">
+    <li><b>أسعار لحظية بلا تأخير</b><br>تحتاج اشتراكًا مدفوعًا من مزوّد سعودي مثل أرقام.</li>
+    <li><b>الدخول من خارج البيت</b><br>الآن يعمل فقط وأنت على واي فاي البيت.</li>
+    <li><b>شراء وبيع حقيقي</b><br>غير موجود عمدًا، البرنامج للتدريب فقط.</li>
+  </ul>
+</section>
+
+<p class="foot">رُسمت هذه الصورة في ١٩ ديسمبر ٢٠٢٦ من كود النسخة الرابعة. <a href="tech.html">النسخة التقنية المفصّلة (بالإنجليزي)</a></p>
+</main>
+</body></html>
