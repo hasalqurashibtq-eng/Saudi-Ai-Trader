@@ -24,5 +24,6 @@
     "telegram": {"enabled": false, "bot_token": "", "chat_id": ""},
     "webhook": {"enabled": false, "url": ""}
   },
+  "require_key": false,
   "access_key": ""
 }

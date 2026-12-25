@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Saudi AI Trader V4 — نقطة التشغيل الوحيدة.
+"""Saudi AI Trader V5 — نقطة التشغيل الوحيدة.
 
   python3 run.py                 تشغيل الواجهة على http://localhost:8000 (ومن الآيفون على نفس الواي فاي)
   python3 run.py --backtest      اختبار تاريخي في الطرفية حسب config.json
@@ -23,7 +23,7 @@ if sys.version_info < (3, 8):
     sys.exit("يتطلب Python 3.8 أو أحدث")
 
 from trader.backtest import format_report, run_backtest  # noqa: E402
-from trader.data import DataError, make_source  # noqa: E402
+from trader.data import DataError, make_source, tradable_symbols  # noqa: E402
 from trader.strategy import Params  # noqa: E402
 
 CFG = os.path.join(ROOT, "config.json")
@@ -53,7 +53,7 @@ def lan_ip() -> str:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Saudi AI Trader V4 (تداول ورقي فقط)")
+    ap = argparse.ArgumentParser(description="Saudi AI Trader V5 (تداول ورقي فقط)")
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--local", action="store_true", help="من هذا الجهاز فقط (بدون الآيفون)")
     ap.add_argument("--backtest", action="store_true")
@@ -81,7 +81,7 @@ def main():
         p = Params.from_dict(cfg.get("strategy", {}))
         src = make_source(cfg)
         series = {}
-        for s in cfg["symbols"]:
+        for s in tradable_symbols(cfg["symbols"]):
             try:
                 series[s] = src.fetch(s, p.timeframe_min, a.days)[0]
                 print(f"✓ {s}: {len(series[s])} شمعة")
@@ -103,12 +103,15 @@ def main():
     host = "127.0.0.1" if a.local else "0.0.0.0"
     httpd = serve(app, host, a.port)
     key = cfg["access_key"]
+    q = f"/?key={key}" if cfg.get("require_key", False) else ""
     print("=" * 62)
-    print(" Saudi AI Trader V4 — تداول ورقي فقط (لا أوامر حقيقية)")
+    print(" Saudi AI Trader V5 — تداول ورقي فقط (لا أوامر حقيقية)")
     print(f" المصدر: {make_source(cfg).info()['label']}")
-    print(f" على هذا الجهاز:  http://localhost:{a.port}/?key={key}")
+    print(f" على هذا الجهاز:  http://localhost:{a.port}{q}")
     if not a.local:
-        print(f" من الآيفون (نفس الواي فاي): http://{lan_ip()}:{a.port}/?key={key}")
+        print(f" من الآيفون (نفس الواي فاي): http://{lan_ip()}:{a.port}{q}")
+    if not cfg.get("require_key", False):
+        print(" بدون مفتاح وصول (تجربة ورقية). لتشغيل المفتاح: \"require_key\": true في config.json")
     print(" للإيقاف: Ctrl+C")
     print("=" * 62)
     if cfg.get("autostart", True):

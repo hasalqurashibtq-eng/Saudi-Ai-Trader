@@ -15,7 +15,7 @@ from datetime import datetime
 from typing import Dict, List
 
 from .alerts import AlertHub
-from .data import DataError, make_source
+from .data import INDICES, DataError, fetch_indices, index_unavailable, make_source, tradable_symbols
 from .models import Bar, RIYADH, fmt_time
 from .strategy import Engine, Indicators, Params
 
@@ -52,6 +52,11 @@ class LiveRunner:
         self.equity_history: List[dict] = []
         self.last_processed: Dict[str, int] = {}
         self.demo_cursor = 0
+        self.indices = [index_unavailable("جارٍ جلب المؤشر…", c, n) for c, n, _ in INDICES]
+        self.index_known: Dict[str, str] = {}   # صيغة Yahoo الناجحة لكل مؤشر
+        self.index_missing_at = 0.0             # آخر مرة تأكدنا فيها من المؤشرات غير المتوفرة
+        self.index_at = 0.0
+        self.index_busy = False
         self._load()
 
     # ---------- حفظ واسترجاع ----------
@@ -92,10 +97,35 @@ class LiveRunner:
                 json.dump(st, f, ensure_ascii=False)
             os.replace(tmp, self.state_path)
 
+    def indices_state(self) -> list:
+        """مؤشرات السوق للعرض فقط. تُحدّث في الخلفية كل poll_seconds حتى لا تُبطئ الصفحة، وتعمل والبرنامج متوقف."""
+        if (self.cfg.get("source") or "demo") != "yahoo":
+            return fetch_indices(self.cfg)  # لا اتصال بالإنترنت: "غير متاح" فورًا
+        every = max(30.0, float(self.cfg.get("poll_seconds", 60)))
+        if not self.index_busy and time.time() - self.index_at >= every:
+            self.index_busy = True
+            self.index_at = time.time()
+            prev = {x["symbol"]: x for x in self.indices}
+            recheck = time.time() - self.index_missing_at >= 1800  # غير المتوفر نعيد فحصه كل 30 دقيقة
+            skip = set() if recheck else {c for c, x in prev.items() if x.get("missing")}
+
+            def work():
+                try:
+                    self.indices = fetch_indices(self.cfg, self.index_known, skip, prev)
+                    if recheck:
+                        self.index_missing_at = time.time()
+                finally:
+                    self.index_busy = False
+            threading.Thread(target=work, daemon=True).start()
+        return self.indices
+
+    def index_state(self) -> dict:
+        return self.indices_state()[0]
+
     def quotes(self) -> list:
         """بطاقة لكل سهم: آخر شمعة مغلقة وتغيّر اليوم، مع اسم المصدر."""
         out = []
-        for sym in self.cfg.get("symbols", []):
+        for sym in tradable_symbols(self.cfg.get("symbols", [])):
             bars = self.bars.get(sym) or []
             info = self.info.get(sym, {})
             if not bars:
@@ -112,12 +142,17 @@ class LiveRunner:
                         "real": info.get("real", False), "delay": info.get("delay", "")})
         return out
 
-    def manual(self, symbol: str, side: str, qty: int = 0) -> dict:
+    def manual(self, symbol: str, side: str, qty: int = 0, plan=None) -> dict:
+        """plan = (وقف، هدف، سعر التحليل) من خطة التحليل، أو None للشراء اليدوي العادي."""
         with self.lock:
             bars = self.bars.get(symbol)
             if not bars:
                 raise ValueError("لا يوجد سعر لهذا السهم بعد. اضغط تشغيل وانتظر التحديث.")
-            ev = self.engine.manual_buy(symbol, bars[-1], qty) if side == "buy" else self.engine.manual_sell(symbol, bars[-1])
+            if side == "buy":
+                stop, target, ref = plan if plan else (None, None, None)
+                ev = self.engine.manual_buy(symbol, bars[-1], qty, stop, target, ref)
+            else:
+                ev = self.engine.manual_sell(symbol, bars[-1])
             self.alerts.push(ev)
             self.save()
             return ev
@@ -166,7 +201,7 @@ class LiveRunner:
         p = self.params()
         demo = self.cfg.get("source") == "demo"
         mk = market_status()
-        symbols = self.cfg.get("symbols", [])
+        symbols = tradable_symbols(self.cfg.get("symbols", []))  # المؤشر لا يُتداول عليه أبدًا
         fetched: Dict[str, List[Bar]] = {}
         errors = []
         for sym in symbols:

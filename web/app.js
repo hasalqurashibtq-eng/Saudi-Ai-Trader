@@ -1,4 +1,4 @@
-/* Saudi AI Trader V4 — الواجهة. تعمل بوضعين:
+/* Saudi AI Trader V5 — الواجهة. تعمل بوضعين:
  *  - وضع الخادم: عند فتحها من run.py (أسعار Yahoo الحقيقية المتأخرة أو CSV، تداول ورقي مستمر، تيليجرام).
  *  - وضع مستقل: داخل المتصفح فقط (بيانات اصطناعية واضحة أو ملفات CSV ترفعها أنت).
  * لا تُنفذ أي صفقة حقيقية في أي وضع. */
@@ -92,12 +92,13 @@
         symbols: this.settings.symbols, params: this.p, config: { source: this.settings.source, symbols: this.settings.symbols, strategy: this.p },
         portfolio: { initial: this.p.initial_capital, cash: e.cash, equity: e.equity(), positions, pending: e.pending },
         trades: e.trades.slice(-100), equity_history: this.eqHist.slice(-500), alerts: this.alerts.filter(a => a.id > since).slice(-100),
+        indices: [{ ok: false, symbol: "TASI", real: false, traded: false, error: "المؤشرات تحتاج أسعارًا حقيقية من Yahoo، وهذه الصفحة تعمل بدون خادم. شغّل run.py على جهازك لتراها." }],
         quotes: this.settings.symbols.map(s => { const b = this.visibleBars(s); return S.quote(s, b, Object.assign({ name: this.settings.source === "demo" ? "سهم تجريبي " + s : s }, this.info())); }) };
     }
     visibleBars(sym) { const all = this.bars(sym, this.p.timeframe_min); if (this.cursor <= 0) return all; const rt = this.replayTs(); return all.filter(b => b.ts <= rt); }
-    async trade(sym, side, qty) {
+    async trade(sym, side, qty, stop, target, ref) {
       const b = this.visibleBars(sym); if (!b.length) throw new Error("لا يوجد سعر لهذا السهم");
-      const e = side === "buy" ? this.engine.manualBuy(sym, b[b.length - 1], qty) : this.engine.manualSell(sym, b[b.length - 1]);
+      const e = side === "buy" ? this.engine.manualBuy(sym, b[b.length - 1], qty, stop, target, ref) : this.engine.manualSell(sym, b[b.length - 1]);
       this.push(e); this.save(); return e;
     }
     async candles(sym, limit) {
@@ -106,6 +107,12 @@
       const ind = S.indicators(bars, this.p), s = Math.max(0, bars.length - limit);
       return { symbol: sym, info: Object.assign({ name: this.settings.source === "demo" ? "سهم تجريبي " + sym : sym }, this.info()), timeframe: this.p.timeframe_min,
         bars: bars.slice(s), ema_fast: ind.ema_fast.slice(s), ema_slow: ind.ema_slow.slice(s), vwap: ind.vwap.slice(s), trades: this.engine.trades.filter(t => t.symbol === sym) };
+    }
+    async analyze(sym) {
+      if (!this.bars(sym, this.p.timeframe_min).length) throw new Error("لا توجد بيانات لهذا السهم في هذا الوضع");
+      const bars = this.visibleBars(sym), e = this.engine, info = Object.assign({ name: this.settings.source === "demo" ? "سهم تجريبي " + sym : sym }, this.info());
+      const now = this.cursor > 0 ? this.replayTs() + this.p.timeframe_min * 60 : Math.floor(Date.now() / 1000);
+      const r = S.analyze(bars, this.p, e.equity(), e.cash, info, now, sym); r.holding = e.positions[sym] || null; return r;
     }
     async backtest(o) {
       const p = S.params(Object.assign({}, this.settings.strategy, { timeframe_min: +o.timeframe })), series = {};
@@ -136,7 +143,8 @@
     reset() { return this.req("api/control", { action: "reset" }); }
     saveSettings(n) { return this.req("api/settings", n); }
     testAlert() { return this.req("api/test-alert", {}); }
-    trade(symbol, side, qty) { return this.req("api/trade", { symbol, side, qty }); }
+    trade(symbol, side, qty, stop, target, ref) { return this.req("api/trade", stop != null ? { symbol, side, qty, stop, target, ref } : { symbol, side, qty }); }
+    analyze(sym) { return this.req("api/analyze?symbol=" + encodeURIComponent(sym)); }
   }
 
   function validate(p) {
@@ -163,7 +171,7 @@
   }
 
   // =============================================================== الحالة والواجهة
-  let B, ST = null, lastAlert = 0, chartSym = null, chartData = null, firstAlerts = true;
+  let B, ST = null, lastAlert = 0, chartSym = null, chartData = null, firstAlerts = true, AN = null;
   const prefs = store.get("sat4_prefs", { sound: true });
   const toast = (text, type) => { const t = h("div", { class: "toast " + (type || "") }, text); $("toasts").append(t); setTimeout(() => t.remove(), 5200); };
 
@@ -181,7 +189,7 @@
       if (firstAlerts || !["signal", "entry", "exit", "test"].includes(a.type)) continue;
       toast(a.text, a.type); beep(a.type);
       if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
-        try { new Notification("Saudi AI Trader V4", { body: a.text, tag: "sat4-" + a.id }); } catch (e) { /* */ }
+        try { new Notification("Saudi AI Trader V5", { body: a.text, tag: "sat4-" + a.id }); } catch (e) { /* */ }
       }
       if (!$("tab-alerts").classList.contains("active")) $("alertDot").hidden = false;
     }
@@ -216,6 +224,7 @@
     for (const p of pf.positions) pos.append(h("div", { class: "item" },
       h("div", null, h("div", { class: "t" }, `${p.symbol} • ${p.qty} سهم @ ${fmt(p.entry_price)}`), h("div", { class: "m" }, `وقف ${fmt(p.stop)} • هدف ${fmt(p.target)} • منذ ${S.fmtTime(p.entry_ts).slice(11)}`)),
       h("div", { class: "v " + cls(p.unrealized) }, sgn(p.unrealized))));
+    renderIndex(s);
     renderQuotes(s);
     const lt = $("latest"); lt.replaceChildren();
     const recent = allAlerts.filter(a => ["signal", "entry", "exit"].includes(a.type)).slice(-5).reverse();
@@ -223,6 +232,27 @@
     const al = $("alertsList"); al.replaceChildren(); const rev = allAlerts.slice().reverse().slice(0, 150);
     if (!rev.length) al.append(h("div", { class: "empty" }, "لا توجد تنبيهات")); else rev.forEach(a => al.append(alertItem(a)));
     renderRules(s.params);
+  }
+
+  // مؤشر تاسي: للعرض فقط، لا يُتداول عليه ولا يدخل قائمة الأسهم
+  function renderIndex(s) {
+    const all = s.indices || (s.index ? [s.index] : []), x = all[0] || { ok: false, error: "—" };
+    const box = $("idxList"); box.replaceChildren();
+    for (const o of all.slice(1)) box.append(o.ok
+      ? h("div", { class: "idx" }, h("div", { class: "n" }, o.name), h("div", { class: "v" }, fmt(o.level)),
+          h("div", { class: "c " + cls(o.change) }, o.change == null ? "" : `${sgn(o.change)} (${sgn(o.change_pct)}%)`))
+      : h("div", { class: "idx off" }, h("div", { class: "n" }, o.name), h("div", { class: "v" }, o.missing ? "غير متاح على Yahoo" : "غير متاح")));
+    if (!x.ok) {
+      $("tasiLevel").textContent = "—"; $("tasiChg").textContent = ""; $("tasiChg").className = "tasi-chg";
+      $("tasiBadge").textContent = "غير متاح"; $("tasiBadge").className = "pill";
+      $("tasiNote").textContent = x.error || "";
+      drawLine($("tasiSpark"), [], 0, true, "لا توجد أسعار حقيقية للمؤشر الآن"); return;
+    }
+    $("tasiLevel").textContent = fmt(x.level);
+    $("tasiChg").textContent = x.change == null ? "" : `${sgn(x.change)} (${sgn(x.change_pct)}%)`; $("tasiChg").className = "tasi-chg " + cls(x.change);
+    $("tasiBadge").textContent = "حقيقي • للمتابعة فقط"; $("tasiBadge").className = "pill on";
+    $("tasiNote").textContent = `${x.label || "Yahoo Finance"}` + (x.time ? ` • آخر تحديث ${x.time}` : "") + " • البرنامج لا يتداول على المؤشرات";
+    drawLine($("tasiSpark"), x.spark || [], x.prev_close || (x.spark || [])[0] || x.level, true, "لا توجد شموع اليوم بعد");
   }
 
   function renderQuotes(s) {
@@ -240,7 +270,7 @@
         h("div", { class: "q-act" }, pos ? h("span", { class: "m" }, `تملك ${pos.qty}`) : qty,
           pos ? h("button", { class: "sell", onclick: () => manual(q.symbol, "sell") }, "بيع ورقي")
               : h("button", { class: "primary", onclick: () => manual(q.symbol, "buy", +qty.value || 0) }, "شراء ورقي"),
-          h("button", { class: "ghost", onclick: () => { go("chart"); loadChart(q.symbol); } }, "الشارت"))));
+          h("button", { class: "ghost an-btn", onclick: () => { go("chart"); loadChart(q.symbol); runAnalysis(q.symbol); } }, "✦ حلّل"))));
     }
   }
   // نافذة تأكيد داخل الصفحة (confirm محجوب في بعض المتصفحات والإطارات)
@@ -285,8 +315,8 @@
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(hh * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); }
     const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, hh); return [c, w, hh];
   }
-  function drawLine(cv, vals, base, mini) {
-    const [c, w, hh] = canvasCtx(cv); if (!vals.length) { c.fillStyle = "#8fa0bd"; c.font = "12px sans-serif"; c.textAlign = "center"; c.fillText("سيظهر منحنى المحفظة هنا", w / 2, hh / 2); return; }
+  function drawLine(cv, vals, base, mini, empty) {
+    const [c, w, hh] = canvasCtx(cv); if (!vals.length) { c.fillStyle = "#8fa0bd"; c.font = "12px sans-serif"; c.textAlign = "center"; c.fillText(empty || "سيظهر منحنى المحفظة هنا", w / 2, hh / 2); return; }
     const all = vals.concat([base]), lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.1 || 1;
     const y = v => hh - 6 - (v - lo + pad) / (hi - lo + 2 * pad) * (hh - 12), x = i => vals.length < 2 ? w / 2 : 4 + i / (vals.length - 1) * (w - 8);
     c.strokeStyle = "rgba(143,160,189,.35)"; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(0, y(base)); c.lineTo(w, y(base)); c.stroke(); c.setLineDash([]);
@@ -304,6 +334,9 @@
     if (!bars.length) return;
     const pr = [];
     bars.forEach((b, k) => { pr.push(b.high, b.low); const j = start + k; [d.ema_fast[j], d.ema_slow[j], d.vwap[j]].forEach(v => v != null && pr.push(v)); });
+    const plan = AN && AN.symbol === d.symbol && AN.timeframe === d.timeframe ? planLines(AN) : [];
+    $("planLegend").hidden = !plan.length;
+    plan.forEach(L => pr.push(L.v));
     const lo = Math.min(...pr), hi = Math.max(...pr), pad = (hi - lo) * 0.08 || 0.5, right = 48, volH = 46;
     const y = v => 8 + (hi + pad - v) / (hi - lo + 2 * pad) * (hh - 24 - volH), cw = (w - right - 8) / bars.length, x = k => 4 + k * cw + cw / 2;
     c.font = "10.5px sans-serif"; c.fillStyle = "#8fa0bd"; c.textAlign = "left";
@@ -324,6 +357,11 @@
       const ke = idx(t.entry_ts), kx = idx(t.exit_ts - 1);
       if (ke >= 0 && bars[ke].ts >= t.entry_ts - d.timeframe * 60) { c.fillStyle = "#22c55e"; tri(c, x(ke), y(bars[ke].low) + 12, 6, true); }
       if (kx >= 0 && t.exit_ts - d.timeframe * 60 <= bars[kx].ts + d.timeframe * 60 && kx >= 0) { c.fillStyle = "#ef4444"; tri(c, x(kx), y(bars[kx].high) - 12, 6, false); }
+    }
+    for (const L of plan) {
+      const yy = y(L.v); c.strokeStyle = L.col; c.lineWidth = 1.2; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(0, yy); c.lineTo(w - right, yy); c.stroke(); c.setLineDash([]);
+      c.fillStyle = L.col; c.fillRect(w - right, yy - 8, right, 16); c.fillStyle = "#04121f"; c.font = "bold 10px sans-serif"; c.textAlign = "left"; c.fillText(fmt(L.v), w - right + 3, yy + 3.5);
+      c.fillStyle = L.col; c.textAlign = "right"; c.font = "10.5px sans-serif"; c.fillText(L.t, w - right - 4, yy - 4);
     }
     if (drawChart.sel != null && bars[drawChart.sel]) { const k = drawChart.sel; c.strokeStyle = "rgba(232,238,248,.35)"; c.beginPath(); c.moveTo(x(k), 0); c.lineTo(x(k), hh); c.stroke(); }
     drawChart.geo = { start, cw, bars };
@@ -359,7 +397,168 @@
   }
   function renderChips() {
     const box = $("symChips"); box.replaceChildren();
-    for (const s of (ST && ST.symbols) || []) box.append(h("button", { class: "chip" + (s === chartSym ? " active" : ""), onclick: () => loadChart(s) }, s));
+    for (const s of (ST && ST.symbols) || []) box.append(h("button", { class: "chip" + (s === chartSym ? " active" : ""), onclick: () => { loadChart(s); if (AN && AN.symbol !== s) clearAnalysis(); } }, s));
+  }
+
+  // =============================================================== تحليل السهم
+  const KIND = { now: "ادخل الآن", pullback: "ادخل عند التراجع", breakout: "ادخل عند الاختراق فقط", none: "لا شراء الآن" };
+  const BIAS_ICON = { pos: "▲", neu: "◆", neg: "▼" };
+  const num = (v, d) => h("span", { class: "num" }, fmt(v, d == null ? 2 : d));
+  const pctS = v => h("span", { class: "num " + cls(v) }, (v > 0 ? "+" : "") + fmt(v) + "%");
+  function planLines(A) {
+    const p = A.plan;
+    if (p.kind === "none") return [p.holder_stop != null && { v: p.holder_stop, col: "#ef4444", t: "وقف لمن يملك" },
+      p.reclaim != null && { v: p.reclaim, col: "#f59e0b", t: "مستوى الاستعادة" }].filter(Boolean);
+    return [{ v: p.targets[1].price, col: "#86efac", t: "هدف 2" }, { v: p.targets[0].price, col: "#22c55e", t: "هدف 1" },
+      { v: p.entry, col: "#38bdf8", t: p.kind === "now" ? "دخول" : "دخول مشروط" }, { v: p.stop, col: "#ef4444", t: "وقف" }];
+  }
+  function clearAnalysis() { AN = null; $("anOut").hidden = true; $("anOut").replaceChildren(); $("anErr").textContent = ""; $("anPill").textContent = "خطة تداول بنقرة"; $("anPill").className = "pill"; drawChart(); }
+  async function runAnalysis(sym) {
+    const btn = $("btnAnalyze"); btn.disabled = true; btn.textContent = "جاري التحليل…"; $("anErr").textContent = "";
+    $("anPill").textContent = "يحلل " + sym; $("anPill").className = "pill";
+    try {
+      AN = await B.analyze(sym); renderAnalysis(AN); drawChart();
+      requestAnimationFrame(() => { try { $("anCard").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { /* */ } });
+    } catch (e) { $("anErr").textContent = e.message; $("anPill").textContent = "تعذر التحليل"; }
+    btn.disabled = false; btn.textContent = "✦ حلّل السهم";
+  }
+
+  function gauge(A) {
+    const pos = (A.score + A.max_score) / (2 * A.max_score) * 100;
+    return h("div", { class: "gauge" },
+      h("div", { class: "g-bar" }, h("i", { style: `left:${pos}%` })),
+      h("div", { class: "g-lbl" }, h("span", null, "سلبي"), h("span", null, "محايد"), h("span", null, "إيجابي")));
+  }
+  function ladder(A) {
+    const p = A.plan, rows = planLines(A).concat([{ v: A.price, col: "#e8eef8", t: "السعر الآن", now: true }]);
+    const vals = rows.map(r => r.v), hi = Math.max(...vals), lo = Math.min(...vals), sp = (hi - lo) || 1;
+    const top = v => 6 + (hi - v) / sp * 88;
+    const box = h("div", { class: "ladder" });
+    if (p.kind !== "none") {
+      box.append(h("div", { class: "zone win", style: `top:${top(p.targets[1].price)}%;height:${top(p.entry) - top(p.targets[1].price)}%` }),
+        h("div", { class: "zone loss", style: `top:${top(p.entry)}%;height:${top(p.stop) - top(p.entry)}%` }));
+    }
+    rows.sort((a, b) => b.v - a.v);
+    let last = -99;
+    for (const r of rows) {
+      let t = top(r.v); if (t - last < 9) t = last + 9; last = t;
+      box.append(h("div", { class: "rung" + (r.now ? " now" : ""), style: `top:${t}%` },
+        h("span", { class: "dot", style: `background:${r.col}` }), h("span", { class: "rl" }, r.t),
+        h("span", { class: "rv num", style: `color:${r.col}` }, fmt(r.v)), h("span", { class: "rp" }, r.now ? "" : pctS((r.v / A.price - 1) * 100))));
+    }
+    box.style.height = Math.max(190, rows.length * 34 + (last > 94 ? (last - 94) * 3 : 0)) + "px";
+    return box;
+  }
+  function oddsBlock(A) {
+    const o = A.odds, sm = o.similar, bs = o.baseline;
+    const neg = A.bias === "neg";
+    const wrap = h("div", { class: "an-sec" }, h("h3", null, neg ? "ماذا حدث تاريخيًا لمن اشترى في ظروف سلبية مثل الآن" : "تقييم الاحتمال من تاريخ السهم نفسه"));
+    if (!sm.n) { wrap.append(h("p", { class: "muted small" }, "لا توجد حالات مشابهة كافية في البيانات المتاحة لحساب نسبة نجاح.")); return wrap; }
+    const seg = (n, c) => n ? h("i", { class: c, style: `width:${n / sm.n * 100}%` }) : null;
+    wrap.append(
+      h("div", { class: "odds-top" },
+        h("div", { class: "odds-big num" }, fmt(sm.hit_pct, 0) + "%"),
+        h("div", { class: "small" }, h("b", null, neg ? "فقط هذه النسبة وصلت لهدف الربح قبل الوقف" : "وصل السعر للهدف الأول قبل الوقف"),
+          h("div", { class: "muted" }, `في ${sm.wins} من ${sm.n} حالة كان تقييمها «${A.bias_text}» مثل الآن، خلال ${o.days} جلسة (${o.from} → ${o.to})، بنفس مسافة الوقف (${fmt(A.plan.stop_pct)}%) والهدف (${fmt(A.plan.targets[0].pct)}%) وداخل الجلسة نفسها.`))),
+      h("div", { class: "stack" }, seg(sm.wins, "w"), seg(sm.losses, "l"), seg(sm.flats, "f")),
+      h("div", { class: "stack-lbl small" },
+        h("span", { class: "up" }, `الهدف أولًا ${sm.wins}`), h("span", { class: "down" }, `الوقف أولًا ${sm.losses}`),
+        h("span", { class: "muted" }, `انتهت الجلسة بدونهما ${sm.flats}` + (sm.flat_avg_pct != null ? ` (متوسط ${sm.flat_avg_pct > 0 ? "+" : ""}${fmt(sm.flat_avg_pct)}%)` : ""))),
+      h("div", { class: "kv3" },
+        h("div", null, h("span", { class: "muted" }, "لو دخلت في أي وقت"), h("b", { class: "num" }, bs.hit_pct == null ? "—" : fmt(bs.hit_pct, 0) + "%"), h("small", { class: "muted" }, `من ${bs.n} حالة`)),
+        h("div", null, h("span", { class: "muted" }, "نسبة التعادل"), h("b", { class: "num" }, o.breakeven_pct == null ? "—" : fmt(o.breakeven_pct, 0) + "%"), h("small", { class: "muted" }, "أقل نسبة نجاح لتربح")),
+        h("div", null, h("span", { class: "muted" }, "التوقع لكل صفقة"), h("b", { class: "num " + cls(o.expectancy_r) }, o.expectancy_r == null ? "—" : (o.expectancy_r > 0 ? "+" : "") + fmt(o.expectancy_r) + "R"), h("small", { class: "muted" }, "R = مبلغ المخاطرة"))),
+      h("p", { class: "muted small" }, (sm.hit_pct != null && bs.hit_pct != null
+        ? (sm.hit_pct > bs.hit_pct + 3 ? "الظروف الحالية تفوقت تاريخيًا على الدخول العشوائي. " : sm.hit_pct < bs.hit_pct - 3 ? "الظروف الحالية كانت تاريخيًا أسوأ من الدخول العشوائي. " : "الظروف الحالية لم تختلف كثيرًا عن الدخول العشوائي. ") : "")
+        + (o.reliable ? "العينة معقولة، لكنها من الماضي ولا تضمن المستقبل." : "العينة صغيرة، فاعتبر النسبة تقريبية جدًا.")));
+    return wrap;
+  }
+  function factorsBlock(A) {
+    const wrap = h("div", { class: "an-sec" }, h("h3", null, `لماذا؟ العوامل السبعة (المجموع ${A.score > 0 ? "+" : ""}${A.score} من ${A.max_score})`));
+    for (const f of A.factors) {
+      const s = f.signal > 0 ? "up" : f.signal < 0 ? "down" : "muted", pts = f.signal * f.weight;
+      wrap.append(h("details", { class: "fac" },
+        h("summary", null, h("span", { class: "fi " + s }, f.signal > 0 ? "▲" : f.signal < 0 ? "▼" : "●"),
+          h("span", { class: "fn" }, f.name), h("span", { class: "ft" }, f.text), h("span", { class: "fp num " + s }, (pts > 0 ? "+" : "") + pts)),
+        h("div", { class: "fv small" }, h("div", { class: "num-ltr" }, f.value), h("div", { class: "muted" }, f.why))));
+    }
+    return wrap;
+  }
+  function levelsBlock(A) {
+    const row = (L, kind) => h("div", { class: "lv" }, h("span", { class: kind }, kind === "up" ? "مقاومة" : "دعم"), num(L.price),
+      pctS((L.price / A.price - 1) * 100), h("span", { class: "muted small" }, L.label + (L.touches > 1 ? ` • ${L.touches} لمسات` : "")));
+    const r = A.levels.resistances.slice().reverse(), s = A.levels.supports;
+    return h("div", { class: "an-sec" }, h("h3", null, "الدعوم والمقاومات (آخر 5 جلسات)"),
+      r.length ? r.map(L => row(L, "up")) : h("div", { class: "muted small" }, "لا مقاومة واضحة فوق السعر في آخر 5 جلسات"),
+      h("div", { class: "lv now" }, h("span", null, "السعر"), num(A.price), h("span", null, ""), h("span", { class: "muted small" }, `ATR ${fmt(A.atr)} (${fmt(A.atr_pct)}% لكل شمعة)`)),
+      s.length ? s.map(L => row(L, "down")) : h("div", { class: "muted small" }, "لا دعم واضح تحت السعر في آخر 5 جلسات"));
+  }
+  function planBlock(A) {
+    const p = A.plan, z = A.size, t1 = p.targets[0], t2 = p.targets[1];
+    const wrap = h("div", { class: "an-sec" }, h("h3", null, "خطة التداول: " + KIND[p.kind]));
+    wrap.add = (...k) => wrap.append(...k.flat().filter(x => x != null && x !== false));
+    if (p.kind === "none") {
+      wrap.add(h("p", { class: "small" }, "لا توجد خطة شراء الآن لأن العوامل تميل للهبوط، والبرنامج يشتري فقط."),
+        h("div", { class: "plan-grid" },
+          p.reclaim != null ? h("div", { class: "pg" }, h("span", { class: "muted" }, "يتحسن الوضع إذا استعاد"), num(p.reclaim), h("small", { class: "muted" }, "أقرب مقاومة فوق السعر")) : null,
+          h("div", { class: "pg" }, h("span", { class: "muted" }, "إذا كنت تملكه: وقف مقترح"), h("b", { class: "num down" }, fmt(p.holder_stop)), h("small", { class: "muted" }, p.stop_why))),
+        ladder(A));
+      return wrap;
+    }
+    wrap.add(h("p", { class: "trigger small" }, p.trigger),
+      h("div", { class: "plan-grid" },
+        h("div", { class: "pg in" }, h("span", { class: "muted" }, p.kind === "now" ? "الدخول" : "الدخول المشروط"), h("b", { class: "num" }, fmt(p.entry)),
+          h("small", { class: "muted" }, p.kind === "breakout" ? "بعد إغلاق شمعة فوق المقاومة" : p.kind === "pullback" ? "عند التراجع إلى هذا المستوى"
+            : p.pullback ? `دخول أفضل لو تراجع إلى ${fmt(p.pullback.price)} (${p.pullback.name})` : "قرب سعر آخر إغلاق")),
+        h("div", { class: "pg st" }, h("span", { class: "muted" }, "وقف الخسارة"), h("b", { class: "num down" }, fmt(p.stop)), h("small", null, pctS(-p.stop_pct), " • ", p.stop_why)),
+        h("div", { class: "pg tg" }, h("span", { class: "muted" }, "الهدف الأول"), h("b", { class: "num up" }, fmt(t1.price)), h("small", null, pctS(t1.pct), ` • عائد/مخاطرة ${fmt(t1.rr)} • ${t1.why}`)),
+        h("div", { class: "pg tg" }, h("span", { class: "muted" }, "الهدف الثاني"), h("b", { class: "num up" }, fmt(t2.price)), h("small", null, pctS(t2.pct), ` • عائد/مخاطرة ${fmt(t2.rr)} • ${t2.why}`))),
+      h("div", { class: "rr " + (p.rr >= 1.5 ? "good" : p.rr >= 1 ? "fair" : "bad") },
+        h("span", null, "العائد إلى المخاطرة للهدف الأول بعد العمولة والانزلاق"), h("b", { class: "num" }, "1 : " + fmt(p.rr))),
+      p.obstacles && p.obstacles.length ? h("p", { class: "obst small" }, "مقاومات في الطريق قبل الهدف الأول: ",
+        p.obstacles.map((L, k) => [k ? "، " : "", h("b", { class: "num" }, fmt(L.price)), ` (${L.label})`])) : null,
+      ladder(A),
+      h("div", { class: "an-sec size" }, h("h3", null, `حجم المركز: مخاطرة ${ST.params.risk_per_trade_pct}% من المحفظة، وحد أقصى ${ST.params.max_positions === 3 ? "ثلث" : "1/" + ST.params.max_positions} المحفظة للمركز`),
+        z.qty >= 1 ? h("div", { class: "kv3" },
+          h("div", null, h("span", { class: "muted" }, "الكمية"), h("b", { class: "num" }, z.qty + " سهم"), h("small", { class: "muted" }, `≈ ${fmt(z.value)} ريال (${fmt(z.pct_of_equity, 1)}%) • حد المركز ${fmt(z.cap_sar, 0)} ر`)),
+          h("div", null, h("span", { class: "muted" }, "خسارتك عند الوقف"), h("b", { class: "num down" }, fmt(z.risk_sar) + " ر"), h("small", { class: "muted" }, `${fmt(z.risk_pct)}% من المحفظة (الحد ${fmt(z.budget_sar)} ر)`)),
+          h("div", null, h("span", { class: "muted" }, "ربحك عند الهدف 1"), h("b", { class: "num up" }, fmt(z.reward_sar) + " ر"), h("small", { class: "muted" }, `صافي بعد تكلفة ≈ ${fmt(p.cost_pct)}%`)))
+          : h("p", { class: "err small" }, z.note)));
+    return wrap;
+  }
+  function renderAnalysis(A) {
+    const out = $("anOut"); out.hidden = false; out.replaceChildren();
+    const add = (...k) => out.append(...k.flat().filter(x => x != null && x !== false));
+    $("anPill").textContent = `${A.symbol} • ${A.time.slice(11)}`; $("anPill").className = "pill on";
+    const src = A.source || {};
+    add(
+      h("div", { class: "verdict v-" + A.bias },
+        h("div", { class: "v-top" },
+          h("div", { class: "v-icon" }, BIAS_ICON[A.bias]),
+          h("div", null, h("div", { class: "v-name" }, `${A.name} (${A.symbol})`), h("div", { class: "v-head" }, A.headline),
+            h("div", { class: "muted small" }, `آخر شمعة مغلقة ${A.time} • إطار ${A.timeframe} دقائق • السعر ${fmt(A.price)}`)),
+          h("div", { class: "grade g-" + A.grade }, A.grade_text)),
+        gauge(A),
+        h("p", { class: "v-sum" }, A.summary)),
+      A.warnings.length ? h("div", { class: "an-warn small" }, A.warnings.map(w => h("div", null, "⚠︎ " + w))) : null,
+      planBlock(A), oddsBlock(A), factorsBlock(A), levelsBlock(A));
+    const held = A.holding, inList = ST.symbols.includes(A.symbol), full = ST.portfolio.positions.length >= ST.params.max_positions;
+    const act = h("div", { class: "btns an-act" });
+    if (held) act.append(h("p", { class: "small" }, `تملك ${held.qty} سهم بسعر ${fmt(held.entry_price)} • وقفك الحالي ${fmt(held.stop)} • هدفك ${fmt(held.target)}`));
+    else if (A.plan.kind === "now" && A.size.qty >= 1 && inList && !full)
+      act.append(h("button", { class: "primary", onclick: () => buyWithPlan(A) }, "شراء ورقي بهذه الخطة"));
+    else if (A.plan.kind !== "none") act.append(h("p", { class: "muted small" },
+      A.plan.kind !== "now" ? "الخطة مشروطة. عند تحقق الشرط اضغط «حلّل السهم» مرة أخرى لتحصل على خطة دخول فورية."
+      : !inList ? "أضف السهم لقائمة الأسهم المراقبة من الإعدادات لتتمكن من الشراء الورقي بالخطة."
+      : full ? "وصلت للحد الأقصى للمراكز المفتوحة." : ""));
+    act.append(h("button", { class: "ghost", onclick: () => runAnalysis(A.symbol) }, "↻ إعادة التحليل"));
+    add(act, h("p", { class: "disc small" }, A.disclaimer + (src.label ? " • المصدر: " + src.label : "")));
+  }
+  async function buyWithPlan(A) {
+    const p = A.plan;
+    if (!await ask(`شراء ورقي (وهمي) ${A.symbol} بخطة التحليل: دخول قرب ${fmt(p.entry)}، وقف ${fmt(p.stop)}، هدف ${fmt(p.targets[0].price)}. الكمية تُحسب لتكون خسارتك عند الوقف ≤ ${ST.params.risk_per_trade_pct}% من المحفظة، وقيمة المركز لا تتجاوز ${fmt(A.size.cap_sar, 0)} ريال. هذا المركز يخرج فقط عند الوقف أو الهدف أو نهاية الجلسة.`)) return;
+    try { const e = await B.trade(A.symbol, "buy", A.size.qty, p.stop, p.targets[0].price, A.price); toast(e.text, e.type); await refresh(); runAnalysis(A.symbol); loadChart(); }
+    catch (e) { toast(e.message); }
   }
 
   // =============================================================== الاختبار التاريخي
@@ -426,6 +625,7 @@
     try { await B.saveSettings({ source: k }); await refresh(); renderSettings(); loadChart(); } catch (e) { toast(e.message); }
   }
   async function saveSyms(list) {
+    list = list.filter(x => !/^\^|^TASI/i.test(String(x)));  // المؤشر لا يُضاف لقائمة التداول
     try { if (B.mode === "local") { B.settings.symbols = list; B.save(); } else await B.saveSettings({ symbols: list }); await refresh(); renderSettings(); } catch (e) { toast(e.message); }
   }
 
@@ -437,6 +637,9 @@
     $("btnStop").onclick = async () => { try { await B.stop(); await refresh(); } catch (e) { toast(e.message); } };
     $("btnReset").onclick = async () => { if (!await ask(`إعادة المحفظة الورقية إلى ${fmt(ST.params.initial_capital, 0)} ريال ومسح الصفقات؟`)) return; try { await B.reset(); await refresh(); } catch (e) { toast(e.message); } };
     $("btnBt").onclick = runBacktest;
+    $("btnAnalyze").onclick = () => { const v = $("anSym").value.trim(); if (v && !/^\d{4}$/.test(v)) return toast("رمز السهم السعودي 4 أرقام");
+      const sym = v || chartSym || (ST && ST.symbols[0]); if (!sym) return toast("أضف سهمًا من الإعدادات أولًا"); if (v) { $("anSym").value = ""; loadChart(v); } runAnalysis(sym); };
+    $("anSym").addEventListener("keydown", e => { if (e.key === "Enter") $("btnAnalyze").click(); });
     $("chartPan").oninput = () => drawChart();
     ["touchstart", "touchmove", "mousemove"].forEach(ev => $("chart").addEventListener(ev, chartTouch, { passive: true }));
     $("btnAddSym").onclick = () => { const v = $("symInput").value.trim(); if (!/^\d{4}$/.test(v)) return toast("رمز السهم السعودي 4 أرقام"); if (ST.symbols.includes(v)) return;

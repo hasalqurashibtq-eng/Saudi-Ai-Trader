@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime, timedelta
 from typing import Dict, List, Tuple
 
-from .models import Bar, RIYADH
+from .models import Bar, RIYADH, fmt_time
 
 SESSION_START_MIN = 10 * 60
 SESSION_END_MIN = 15 * 60
@@ -224,6 +224,128 @@ class DemoSource:
         info["name"] = f"سهم تجريبي {symbol}"
         return list(bars), info
 
+
+# ---------------------------------------------------------------- مؤشرات السوق — للعرض فقط
+# المؤشرات تُعرض أعلى الصفحة لمتابعة حالة السوق. لا تدخل قائمة الأسهم ولا يُتداول عليها أبدًا.
+# رمز تاسي في Yahoo هو ^TASI.SR. بقية الرموز لم نستطع التحقق منها مسبقًا، فنجرّب أكثر من صيغة
+# ونحفظ أول صيغة تنجح؛ وإذا لم يوفّر Yahoo المؤشر يظهر "غير متاح" ولا يتعطل شيء.
+INDEX_YAHOO_SYMBOL = "^TASI.SR"
+INDEX_NAME = "مؤشر تاسي (السوق الرئيسية)"
+INDEX_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}?interval=5m&range=1d&includePrePost=false"
+INDICES = [
+    # (الرمز، الاسم، صيغ Yahoo المحتملة بالترتيب)
+    ("TASI", INDEX_NAME, [INDEX_YAHOO_SYMBOL]),
+    ("MT30", "إم إس سي آي تداول 30", ["^MT30.SR", "^MT30", "^TMT30.SR"]),
+    ("NOMUC", "نمو (السوق الموازية)", ["^NOMUC.SR", "^NOMU.SR", "^NOMUC"]),
+    ("TBNI", "قطاع البنوك", ["^TBNI.SR", "^TBNI"]),
+    ("TENI", "قطاع الطاقة", ["^TENI.SR", "^TENI"]),
+    ("TMTI", "قطاع المواد الأساسية", ["^TMTI.SR", "^TMTI"]),
+]
+INDEX_CODES = {code for code, _, _ in INDICES} | {"NOMU", "TASI.SR"}
+
+
+def is_index_symbol(sym) -> bool:
+    """رموز المؤشرات (تبدأ بـ ^ أو من قائمة المؤشرات) لا تُعامل كأسهم ولا يُتداول عليها."""
+    s = str(sym or "").strip().upper()
+    return s.startswith("^") or s in INDEX_CODES
+
+
+def tradable_symbols(symbols) -> List[str]:
+    return [str(s).strip() for s in (symbols or []) if str(s).strip() and not is_index_symbol(s)]
+
+
+def index_unavailable(reason: str, code: str = "TASI", name: str = INDEX_NAME) -> dict:
+    return {"ok": False, "symbol": code, "name": name, "real": False, "traded": False, "error": reason}
+
+
+def parse_index(payload: dict, code: str = "TASI", name: str = INDEX_NAME) -> dict:
+    chart = (payload or {}).get("chart") or {}
+    if chart.get("error"):
+        raise DataError(f"Yahoo: {chart['error'].get('description') or chart['error']}")
+    res = (chart.get("result") or [None])[0]
+    if not res:
+        raise DataError("لا توجد بيانات للمؤشر من Yahoo")
+    meta = res.get("meta") or {}
+    quotes = ((res.get("indicators") or {}).get("quote") or [{}])[0]
+    closes = [float(c) for c in (quotes.get("close") or []) if c is not None and c > 0]
+    level = meta.get("regularMarketPrice") or (closes[-1] if closes else None)
+    prev = meta.get("chartPreviousClose") or meta.get("previousClose")
+    if not level or level <= 0:
+        raise DataError("لا يوجد مستوى حالي للمؤشر من Yahoo")
+    level = float(level)
+    change = round(level - float(prev), 2) if prev else None
+    pct = round((level / float(prev) - 1) * 100, 2) if prev else None
+    ts = meta.get("regularMarketTime")
+    return {"ok": True, "symbol": code, "name": name, "level": round(level, 2),
+            "prev_close": round(float(prev), 2) if prev else None, "change": change, "change_pct": pct,
+            "time": fmt_time(int(ts)) if ts else "", "spark": [round(c, 2) for c in closes[-80:]],
+            "real": True, "traded": False, "delay": "نحو 15 دقيقة",
+            "label": "Yahoo Finance — متأخر نحو 15 دقيقة", "yahoo_symbol": meta.get("symbol")}
+
+
+class _NoData(Exception):
+    """Yahoo لا يعرف هذه الصيغة من الرمز."""
+
+
+def _get_index(sym: str, code: str, name: str, timeout: int) -> dict:
+    url = INDEX_URL.format(sym=urllib.parse.quote(sym))
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 SaudiAITrader/4"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            payload = json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        if e.code in (400, 404, 422):
+            raise _NoData() from e
+        raise
+    try:
+        return parse_index(payload, code, name)
+    except DataError as e:
+        raise _NoData() from e
+
+
+def fetch_one_index(cfg: dict, code: str, name: str, candidates: List[str], known: Dict[str, str] = None,
+                    timeout: int = 15, getter=None) -> dict:
+    """يجرب صيغ الرمز بالترتيب ويحفظ الصيغة الناجحة في known. مع غير Yahoo لا نعرض رقمًا غير حقيقي."""
+    if (cfg.get("source") or "demo").lower() != "yahoo":
+        return index_unavailable("المؤشرات تظهر فقط مع مصدر Yahoo (أسعار حقيقية). مع البيانات الاصطناعية أو CSV لا نعرض رقمًا غير حقيقي.", code, name)
+    getter = getter or _get_index
+    known = known if known is not None else {}
+    if code == "TASI" and cfg.get("index_symbol"):
+        candidates = [cfg["index_symbol"]]
+    order = ([known[code]] if known.get(code) else []) + [c for c in candidates if c != known.get(code)]
+    for sym in order:
+        try:
+            x = getter(sym, code, name, timeout)
+            known[code] = sym
+            return x
+        except _NoData:
+            continue
+        except urllib.error.HTTPError as e:
+            return index_unavailable(f"تعذر جلب المؤشر من Yahoo (خطأ {e.code})", code, name)
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+            return index_unavailable(f"تعذر جلب المؤشر من Yahoo (تحقق من الإنترنت): {str(getattr(e, 'reason', e))[:60]}", code, name)
+    known.pop(code, None)
+    x = index_unavailable("Yahoo لا يوفّر هذا المؤشر حاليًا", code, name)
+    x["missing"] = True
+    return x
+
+
+def fetch_index(cfg: dict, timeout: int = 15) -> dict:
+    """تاسي وحده (للتوافق)."""
+    code, name, cands = INDICES[0]
+    return fetch_one_index(cfg, code, name, cands, timeout=timeout)
+
+
+def fetch_indices(cfg: dict, known: Dict[str, str] = None, skip: set = None, previous: Dict[str, dict] = None,
+                  timeout: int = 15, getter=None) -> List[dict]:
+    """كل المؤشرات بالترتيب. skip: مؤشرات تبيّن أن Yahoo لا يوفرها، نعيد آخر نتيجة لها بدون طلب جديد."""
+    out = []
+    for code, name, cands in INDICES:
+        if skip and code in skip and previous and code in previous:
+            out.append(previous[code])
+            continue
+        out.append(fetch_one_index(cfg, code, name, cands, known, timeout, getter))
+    return out
 
 def make_source(cfg: dict):
     kind = (cfg.get("source") or "demo").lower()

@@ -124,17 +124,28 @@ def entry_signal(bars: Sequence[Bar], ind: Indicators, i: int, p: Params) -> Opt
     }
 
 
-def position_size(equity: float, cash: float, entry: float, p: Params) -> int:
-    """عدد الأسهم بحيث لا تتجاوز الخسارة عند الوقف (شاملة التكاليف) نسبة المخاطرة من المحفظة."""
+def position_size(equity: float, cash: float, entry: float, p: Params, stop: Optional[float] = None) -> int:
+    """عدد الأسهم بحيث لا تتجاوز الخسارة عند الوقف (شاملة التكاليف) نسبة المخاطرة من المحفظة.
+
+    stop: وقف مخصص (من خطة التحليل). بدونه يُستخدم وقف الإعدادات (5% افتراضيًا)."""
     if entry <= 0:
         return 0
-    stop = entry * (1 - p.stop_loss_pct / 100)
+    if stop is None or not (0 < stop < entry):
+        stop = entry * (1 - p.stop_loss_pct / 100)
     slip = p.slippage_pct / 100
     loss_per_share = (entry - stop * (1 - slip)) + entry * p.cost_rate + stop * p.cost_rate
     risk_budget = equity * p.risk_per_trade_pct / 100
     qty = math.floor(risk_budget / loss_per_share)
     max_by_cash = math.floor(cash / (entry * (1 + p.cost_rate)))
     return max(0, min(qty, max_by_cash))
+
+
+def plan_cap(equity: float, entry: float, p: Params) -> int:
+    """مع وقف الخطة الأقرب من 5% قد تسمح قاعدة 1% بمركز كبير، فنحدّ قيمة المركز بنصيبه من المحفظة
+    (المحفظة ÷ الحد الأقصى للمراكز) حتى لا تتركز المحفظة في سهم واحد."""
+    if entry <= 0:
+        return 0
+    return max(0, math.floor(equity / max(1, p.max_positions) / (entry * (1 + p.cost_rate))))
 
 
 @dataclass
@@ -148,6 +159,7 @@ class Position:
     entry_cost: float
     reason: str
     last_price: float = 0.0
+    plan: bool = False   # مركز من خطة التحليل: يخرج فقط بالوقف أو الهدف أو نهاية الجلسة
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -228,7 +240,7 @@ class Engine:
             elif b.open <= pos.stop:
                 exit_price, why = b.open, "وقف الخسارة (فجوة سعرية تحت الوقف)"
             elif b.low <= pos.stop:
-                exit_price, why = pos.stop, "وقف الخسارة 5%"
+                exit_price, why = pos.stop, ("وقف الخطة" if pos.plan else f"وقف الخسارة {p.stop_loss_pct:g}%")
             elif b.open >= pos.target:
                 exit_price, why = b.open, "جني الربح"
             elif b.high >= pos.target:
@@ -237,7 +249,10 @@ class Engine:
                 end_of_bar = b.ts + p.timeframe_min * 60
                 session_over = b.minute_of_day + p.timeframe_min >= _hm(p.session_end) or (
                     i + 1 < len(bars) and bars[i + 1].day != b.day)
-                if p.exit_on_bearish_pattern and candles.detect(bars, i, candles.BEARISH_PATTERNS):
+                if pos.plan:
+                    if session_over:
+                        exit_price, why = b.close, "نهاية الجلسة"
+                elif p.exit_on_bearish_pattern and candles.detect(bars, i, candles.BEARISH_PATTERNS):
                     exit_price, why = b.close, "نمط بيعي: " + " + ".join(candles.detect(bars, i, candles.BEARISH_PATTERNS))
                 elif p.exit_below_ema and ind.ema_fast[i] is not None and b.close < ind.ema_fast[i]:
                     exit_price, why = b.close, f"إغلاق تحت المتوسط {p.ema_fast}"
@@ -262,28 +277,51 @@ class Engine:
                             detail=sig)
 
     # ---------- تداول ورقي يدوي (مثل live.html القديمة لكن مع قواعد المخاطرة) ----------
-    def manual_buy(self, symbol: str, bar: Bar, qty: int = 0) -> dict:
-        """شراء ورقي يدوي بسعر إغلاق آخر شمعة مغلقة. الكمية لا تتجاوز حد المخاطرة 1%."""
+    def manual_buy(self, symbol: str, bar: Bar, qty: int = 0, stop: Optional[float] = None,
+                   target: Optional[float] = None, ref: Optional[float] = None) -> dict:
+        """شراء ورقي يدوي بسعر إغلاق آخر شمعة مغلقة. الكمية لا تتجاوز حد المخاطرة 1%.
+
+        مع stop و target (خطة التحليل): الوقف لا يبعد أكثر من وقف الإعدادات، والمركز يخرج
+        فقط عند الوقف أو الهدف أو نهاية الجلسة."""
         p = self.p
         if symbol in self.positions:
             raise ValueError("لديك مركز مفتوح في هذا السهم")
         if len(self.positions) >= p.max_positions:
             raise ValueError("وصلت للحد الأقصى للمراكز المفتوحة")
         entry = bar.close * (1 + p.slippage_pct / 100)
-        cap = position_size(self.equity(), self.cash, entry, p)
+        plan = stop is not None and target is not None
+        if plan:
+            stop, target = float(stop), float(target)
+            floor_stop = entry * (1 - p.stop_loss_pct / 100)
+            if ref and stop < ref and abs(bar.close - ref) > 0.3 * (ref - stop):
+                raise ValueError(f"تحرك السعر منذ التحليل (من {ref:.2f} إلى {bar.close:.2f}). أعد التحليل قبل الشراء")
+            if not (stop < bar.close):
+                raise ValueError("وقف الخطة يجب أن يكون تحت سعر الدخول")
+            if not (target > entry):
+                raise ValueError("هدف الخطة يجب أن يكون فوق سعر الدخول")
+            stop = max(stop, floor_stop)
+            stop = min(stop, entry * 0.9995)
+        else:
+            stop = entry * (1 - p.stop_loss_pct / 100)
+            target = entry * (1 + p.take_profit_pct / 100)
+        cap = position_size(self.equity(), self.cash, entry, p, stop if plan else None)
+        if plan:
+            cap = min(cap, plan_cap(self.equity(), entry, p))
         if cap < 1:
             raise ValueError("حد المخاطرة أو السيولة لا يسمح بسهم واحد من هذا السهم")
-        qty = cap if not qty or qty <= 0 else min(int(qty), cap)
+        asked = int(qty) if qty and qty > 0 else 0
+        qty = cap if not asked else min(asked, cap)
         cost = qty * entry * p.cost_rate
         self.cash -= qty * entry + cost
         pos = Position(symbol, qty, entry, bar.ts + p.timeframe_min * 60,
-                       stop=round(entry * (1 - p.stop_loss_pct / 100), 4),
-                       target=round(entry * (1 + p.take_profit_pct / 100), 4),
-                       entry_cost=cost, reason="شراء يدوي", last_price=bar.close)
+                       stop=round(stop, 4), target=round(target, 4),
+                       entry_cost=cost, reason="شراء بخطة التحليل" if plan else "شراء يدوي",
+                       last_price=bar.close, plan=plan)
         self.positions[symbol] = pos
+        label = "شراء ورقي بخطة التحليل" if plan else "شراء ورقي يدوي"
         return self._event("entry", symbol, pos.entry_ts, entry,
-                           f"شراء ورقي يدوي {symbol}: {qty} سهم بسعر {entry:.2f} | وقف {pos.stop:.2f} | هدف {pos.target:.2f}"
-                           + (f" (خُفّضت الكمية إلى حد المخاطرة {cap})" if qty == cap else ""),
+                           f"{label} {symbol}: {qty} سهم بسعر {entry:.2f} | وقف {pos.stop:.2f} | هدف {pos.target:.2f}"
+                           + (f" (خُفّضت الكمية إلى حد المخاطرة {cap})" if asked > cap else ""),
                            qty=qty, stop=pos.stop, target=pos.target)
 
     def manual_sell(self, symbol: str, bar: Bar) -> dict:

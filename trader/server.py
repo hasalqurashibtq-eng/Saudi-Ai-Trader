@@ -1,7 +1,8 @@
 """خادم ويب محلي (مكتبة بايثون القياسية فقط): يقدّم الواجهة + واجهة JSON.
 
-الحماية: كل طلبات /api تحتاج مفتاح الوصول (access_key في config.json)،
-لأن الخادم قد يكون مفتوحًا على شبكة الواي فاي المنزلية لتفتحه من الآيفون.
+الحماية: مفتاح الوصول (access_key) مطفأ افتراضيًا أثناء التجربة الورقية، بطلب المستخدم.
+لتشغيله ضع "require_key": true في config.json، فتحتاج كل طلبات /api المفتاح
+(الخادم مفتوح على شبكة الواي فاي المنزلية لتفتحه من الآيفون).
 """
 from __future__ import annotations
 
@@ -17,10 +18,11 @@ from urllib.parse import parse_qs, urlparse
 
 from .alerts import AlertHub
 from .backtest import run_backtest
-from .data import DataError, make_source
+from .data import DataError, make_source, tradable_symbols
 from .live import LiveRunner, market_status
 from .models import fmt_time
 from .strategy import Indicators, Params
+from .analysis import analyze
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
@@ -42,6 +44,8 @@ def merge_settings(cfg: dict, new: dict) -> None:
     allowed = {"symbols", "source", "csv_folder", "yahoo_suffix", "poll_seconds", "demo_speed_seconds", "history_days"}
     for k in allowed & new.keys():
         cfg[k] = new[k]
+    if "symbols" in new:
+        cfg["symbols"] = tradable_symbols(new["symbols"])  # المؤشر يُعرض فقط ولا يدخل قائمة التداول
     if isinstance(new.get("strategy"), dict):
         names = Params.__dataclass_fields__.keys()
         cfg.setdefault("strategy", {}).update({k: v for k, v in new["strategy"].items() if k in names})
@@ -73,6 +77,7 @@ class App:
         self.alerts = AlertHub(cfg, history)
         self.runner = LiveRunner(cfg, state_path, self.alerts)
         self.bt_lock = threading.Lock()
+        self._an_cache = {}
 
     def save_cfg(self):
         tmp = self.cfg_path + ".tmp"
@@ -111,6 +116,7 @@ class App:
                               "pending": eng.pending},
                 "trades": eng.trades[-100:],
                 "quotes": r.quotes(),
+                "indices": r.indices_state(),
                 "equity_history": r.equity_history[-500:],
                 "alerts": self.alerts.since(since) if since >= 0 else self.alerts.recent(50),
                 "config": public_config(self.cfg),
@@ -133,6 +139,45 @@ class App:
             "trades": trades[-50:],
         }
 
+    def analyze(self, symbol: str) -> dict:
+        """تحليل السهم: مع Yahoo نجلب 59 يومًا (أكبر عينة متاحة) لحساب نسب النجاح التاريخية،
+        ونحتفظ بالنتيجة دقيقة واحدة حتى لا نكرر الطلب. الشمعة قيد التكوين أثناء الجلسة تُستبعد."""
+        p = Params.from_dict(self.cfg.get("strategy", {}))
+        src_kind = self.cfg.get("source")
+        bars = info = None
+        if src_kind == "yahoo":
+            key = (symbol, p.timeframe_min)
+            hit = self._an_cache.get(key)
+            if hit and time.time() - hit[0] < 60:
+                bars, info = hit[1], hit[2]
+            else:
+                try:
+                    bars, info = make_source(self.cfg).fetch(symbol, p.timeframe_min, 59)
+                    self._an_cache[key] = (time.time(), bars, info)
+                except DataError:
+                    bars = None
+            if bars:
+                mk = market_status()
+                if mk["open"] and bars[-1].day == mk["now"][:10]:
+                    bars = bars[:-1]
+        if not bars:
+            with self.runner.lock:
+                bars = list(self.runner.bars.get(symbol) or [])
+                info = self.runner.info.get(symbol)
+        if not bars:
+            bars, info = make_source(self.cfg).fetch(symbol, p.timeframe_min, self.cfg.get("history_days", 10))
+        with self.runner.lock:
+            eng = self.runner.engine
+            equity, cash = eng.equity(), eng.cash
+            holding = eng.positions.get(symbol)
+            holding = holding.to_dict() if holding else None
+        try:
+            res = analyze(bars, p, equity, cash, info or {}, now_ts=int(time.time()), symbol=symbol)
+        except ValueError as e:
+            raise DataError(str(e)) from e
+        res["holding"] = holding
+        return res
+
     def backtest(self, body: dict) -> dict:
         cfg = dict(self.cfg)
         if body.get("source"):
@@ -143,7 +188,7 @@ class App:
             strat["timeframe_min"] = int(body["timeframe"])
         p = Params.from_dict(strat)
         src = make_source(cfg)
-        symbols = body.get("symbols") or cfg.get("symbols", [])
+        symbols = tradable_symbols(body.get("symbols") or cfg.get("symbols", []))
         days = int(body.get("days") or 59)
         series, errors = {}, []
         for s in symbols:
@@ -165,7 +210,7 @@ class App:
 
 def make_handler(app: App):
     class Handler(BaseHTTPRequestHandler):
-        server_version = "SaudiAITrader/4"
+        server_version = "SaudiAITrader/5"
 
         def log_message(self, fmt, *args):  # إسكات سجل كل طلب
             pass
@@ -180,6 +225,8 @@ def make_handler(app: App):
             self.wfile.write(body)
 
         def _authed(self, qs) -> bool:
+            if not app.cfg.get("require_key", False):
+                return True  # بدون مفتاح أثناء التجربة الورقية
             key = self.headers.get("X-Key") or (qs.get("key") or [""])[0]
             return hmac.compare_digest(str(key), str(app.cfg.get("access_key", "")))
 
@@ -199,6 +246,11 @@ def make_handler(app: App):
                 try:
                     if u.path == "/api/state":
                         return self._json(app.state(int((qs.get("since") or ["-1"])[0])))
+                    if u.path == "/api/analyze":
+                        sym = (qs.get("symbol") or [""])[0]
+                        if not (sym.isdigit() and len(sym) == 4):
+                            return self._json({"error": "رمز السهم يجب أن يكون 4 أرقام"}, 400)
+                        return self._json(app.analyze(sym))
                     if u.path == "/api/candles":
                         sym = (qs.get("symbol") or [""])[0]
                         if not (sym.isdigit() and len(sym) == 4):
@@ -254,14 +306,18 @@ def make_handler(app: App):
                     if body.get("side") not in ("buy", "sell") or not (sym.isdigit() and len(sym) == 4):
                         return self._json({"error": "طلب تداول ورقي غير صالح"}, 400)
                     try:
-                        ev = app.runner.manual(sym, body["side"], int(body.get("qty") or 0))
+                        stop, target = body.get("stop"), body.get("target")
+                        plan = None
+                        if stop is not None and target is not None:
+                            plan = (float(stop), float(target), float(body.get("ref") or 0) or None)
+                        ev = app.runner.manual(sym, body["side"], int(body.get("qty") or 0), plan)
                     except ValueError as e:
                         return self._json({"error": str(e)}, 400)
                     return self._json({"ok": True, "event": ev})
                 if u.path == "/api/test-alert":
                     now = int(time.time())
                     app.alerts.push({"type": "test", "ts": now, "time": fmt_time(now),
-                                     "text": "تنبيه تجريبي من Saudi AI Trader V4 — القناة تعمل"})
+                                     "text": "تنبيه تجريبي من Saudi AI Trader V5 — القناة تعمل"})
                     return self._json({"ok": True})
             except DataError as e:
                 return self._json({"error": str(e)}, 502)

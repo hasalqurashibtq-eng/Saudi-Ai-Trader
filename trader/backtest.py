@@ -113,7 +113,7 @@ def format_report(r: dict) -> str:
     src = r["source"]
     lines = [
         "=" * 60,
-        "نتيجة الاختبار التاريخي — Saudi AI Trader V4",
+        "نتيجة الاختبار التاريخي — Saudi AI Trader V5",
         f"المصدر: {src.get('label', '?')}",
     ]
     if not src.get("real", True):

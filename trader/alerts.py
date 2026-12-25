@@ -52,7 +52,7 @@ class AlertHub:
         icon = ICONS.get(item.get("type"), "•")
         src = self.cfg.get("_source_label", "")
         tail = f"\nالمصدر: {src}" if src else ""
-        return f"{icon} Saudi AI Trader V4 (تداول ورقي)\n{item.get('time', '')}\n{item.get('text', '')}{tail}"
+        return f"{icon} Saudi AI Trader V5 (تداول ورقي)\n{item.get('time', '')}\n{item.get('text', '')}{tail}"
 
     def _send_external(self, item: dict) -> None:
         ch = self._channels()

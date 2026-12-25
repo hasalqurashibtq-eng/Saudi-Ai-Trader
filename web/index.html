@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="المتداول V4">
-<title>Saudi AI Trader V4</title>
+<meta name="apple-mobile-web-app-title" content="المتداول V5">
+<title>Saudi AI Trader V5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" href="icon.svg">
@@ -19,7 +19,7 @@
   <div class="brand">
     <div class="logo">ص</div>
     <div>
-      <div class="title">Saudi AI Trader <span class="ver">V4</span></div>
+      <div class="title">Saudi AI Trader <span class="ver">V5</span></div>
       <div class="sub" id="market">—</div>
     </div>
   </div>
@@ -31,6 +31,13 @@
 <main>
   <!-- الرئيسية -->
   <section class="tab active" id="tab-home">
+    <div class="card tasi" id="tasiCard">
+      <div class="card-h"><h2>مؤشرات السوق</h2><span class="pill" id="tasiBadge">للمتابعة فقط</span></div>
+      <div class="tasi-row"><div><div class="muted small">تاسي (السوق الرئيسية)</div><div class="tasi-lvl" id="tasiLevel">—</div></div><div class="tasi-chg" id="tasiChg"></div></div>
+      <canvas id="tasiSpark" class="mini"></canvas>
+      <p class="muted small" id="tasiNote">—</p>
+      <div id="idxList" class="idx-list"></div>
+    </div>
     <div class="card hero">
       <div class="muted">قيمة المحفظة الورقية</div>
       <div class="big" id="equity">—</div>
@@ -77,8 +84,18 @@
       <div class="card-h"><h2 id="chartTitle">—</h2><span class="muted small" id="chartInfo"></span></div>
       <canvas id="chart"></canvas>
       <input type="range" id="chartPan" min="0" max="0" value="0" aria-label="تحريك الشارت">
-      <div class="legend"><span class="l-ema1">EMA 20</span><span class="l-ema2">EMA 50</span><span class="l-vwap">VWAP</span><span>▲ دخول</span><span>▼ خروج</span></div>
+      <div class="legend"><span class="l-ema1">EMA 20</span><span class="l-ema2">EMA 50</span><span class="l-vwap">VWAP</span><span>▲ دخول</span><span>▼ خروج</span><span class="l-plan" id="planLegend" hidden>┅ خطة التحليل</span></div>
       <div id="ohlc" class="ohlc muted small">المس الشارت لعرض تفاصيل الشمعة</div>
+    </div>
+    <div class="card an-card" id="anCard">
+      <div class="card-h"><h2>تحليل السهم</h2><span class="pill" id="anPill">خطة تداول بنقرة</span></div>
+      <p class="muted small" id="anIntro">يقرأ سبعة مؤشرات فنية، ويحدد الدعوم والمقاومات، ويبني خطة شراء (دخول، وقف، هدفان، المخاطرة للعائد بعد العمولة، والكمية بقاعدة 1%)، ثم يختبر الحالات المشابهة في تاريخ السهم نفسه ليعطيك نسبة نجاح حقيقية لا تخمينًا.</p>
+      <div class="an-go">
+        <button class="primary" id="btnAnalyze">✦ حلّل السهم</button>
+        <input id="anSym" maxlength="4" inputmode="numeric" placeholder="أو رمز آخر" aria-label="رمز سهم للتحليل">
+      </div>
+      <p class="err small" id="anErr"></p>
+      <div id="anOut" hidden></div>
     </div>
     <div class="card">
       <h2>أنماط الشموع في آخر الشموع</h2>
@@ -171,7 +188,7 @@
     </div>
     <div class="card">
       <h2>عن النسخة</h2>
-      <p class="muted small">Saudi AI Trader V4 — محرك واحد للاختبار التاريخي والتداول الورقي. الاستراتيجية شراء فقط على شموع 5 أو 15 أو 30 دقيقة: نمط شموع شرائي (ابتلاع، مطرقة، خط ثاقب، نجمة الصباح) مع اتجاه صاعد (EMA20 فوق EMA50) وفوق VWAP و RSI بين 45 و70 وحجم فوق المتوسط. الخروج: وقف 5% أو هدف أو نمط بيعي أو كسر EMA20 أو انتهاء المدة أو نهاية الجلسة.</p>
+      <p class="muted small">Saudi AI Trader V5 — الجديد: «حلّل السهم» يعطيك خطة تداول كاملة مع نسبة نجاح من تاريخ السهم. محرك واحد للاختبار التاريخي والتداول الورقي. الاستراتيجية شراء فقط على شموع 5 أو 15 أو 30 دقيقة: نمط شموع شرائي (ابتلاع، مطرقة، خط ثاقب، نجمة الصباح) مع اتجاه صاعد (EMA20 فوق EMA50) وفوق VWAP و RSI بين 45 و70 وحجم فوق المتوسط. الخروج: وقف 5% أو هدف أو نمط بيعي أو كسر EMA20 أو انتهاء المدة أو نهاية الجلسة.</p>
       <p class="muted small" id="modeNote"></p>
     </div>
   </section>
@@ -179,7 +196,7 @@
 
 <nav class="tabbar">
   <button data-tab="home" class="active"><span>⌂</span>الرئيسية</button>
-  <button data-tab="chart"><span>▥</span>الشارت</button>
+  <button data-tab="chart"><span>✦</span>التحليل</button>
   <button data-tab="bt"><span>⟲</span>الاختبار</button>
   <button data-tab="alerts"><span>🔔</span>التنبيهات<i id="alertDot" hidden></i></button>
   <button data-tab="settings"><span>⚙</span>الإعدادات</button>
